@@ -27,7 +27,7 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 - **Never the same one twice in a row.** A random pick from the emotes you have on, skipping whichever one just played.
 - **They see it.** Built-in emotes cross factions, so your ganker reads every clap aimed at them.
 - **Emote only.** No `/say`, no `/yell`, no whispers, nothing but built-in emotes.
-- **Hall of fame.** Keeps count of the skulls who've attacked you, by name.
+- **Hall of Lame.** Keeps count of the skulls who've ganked you, by name, so you know exactly who needs to find someone their own level.
 
 ## Settings
 
@@ -38,7 +38,7 @@ Everything is under **Esc → Options → AddOns → Skill Issue** (or type `/sk
 | Applause | Applaud skulls who attack you (master switch), levels above you (10+ is the skull, the default), seconds between emotes (0.25 by default, up to 10), aim the emotes at the attacker, tell me when it starts and stops |
 | Emotes | `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity`, each on or off |
 | Try it | **Preview** (the emotes a skull would get, printed only for you), **Test** (one real emote at your target), **Simulate** (the real loop at your target for 8 seconds) |
-| Hall of fame | **Your gankers** and **Forget gankers** |
+| Hall of Lame | **Your gankers** and **Forget gankers** |
 
 It only runs in the open world: never in battlegrounds, arenas or dungeons. Options that depend on the master switch gray out while it's off, and the panel's **Defaults** button restores everything.
 
@@ -90,7 +90,7 @@ The logic runs against a mocked client outside the game:
 lua5.1 tests/test_core.lua .
 ```
 
-The suite covers skull and faction checks, targeting, stopping the instant the attack ends, death, chat lockdown, the no-repeat rule, emotes refused while moving, world-only, the hall of fame, slash commands and the options panel. [docs/TESTING.md](docs/TESTING.md) is the in-game checklist.
+The suite covers skull and faction checks, targeting, stopping the instant the attack ends, death, chat lockdown, the no-repeat rule, emotes refused while moving, world-only, the Hall of Lame, slash commands and the options panel. [docs/TESTING.md](docs/TESTING.md) is the in-game checklist.
 
 ## Bugs and ideas
 

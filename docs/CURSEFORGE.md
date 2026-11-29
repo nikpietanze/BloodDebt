@@ -15,7 +15,7 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 - **They see it.** Built-in emotes cross factions, aimed right at your ganker.
 - **Emote only.** No `/say`, no `/yell`, no chat spam beyond the emotes themselves.
 - **Works on the run.** Emotes WoW refuses while you move are swapped for ones it allows.
-- **Hall of fame.** Counts the skulls who've attacked you, by name.
+- **Hall of Lame.** Counts the skulls who've ganked you, by name.
 - **Configurable.** Level gap, emote speed, aiming and each emote. All in Esc → Options → AddOns.
 
 ## Commands
@@ -25,7 +25,7 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 | `/skill` | Settings |
 | `/skill preview` | The emotes a skull would get, only you see it |
 | `/skill sim` | The real thing at your target for 8 seconds |
-| `/skill stats` | Your hall of fame |
+| `/skill stats` | Your Hall of Lame |
 | `/skill status` | Info for bug reports |
 
 ## Good to know

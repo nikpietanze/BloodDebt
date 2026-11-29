@@ -11,6 +11,6 @@ First release.
 - Emotes WoW refuses while you move are retried with a different emote and then skipped while moving.
 - Holds during chat lockdown and resumes afterwards if the attack is still going.
 - Native options panel: master switch, level gap, seconds between emotes, aim at the attacker, start and stop messages, each emote on or off. Preview, Test, Simulate, Your gankers and Forget gankers buttons included.
-- Hall of fame: `/skill stats` lists the skulls who've attacked you most.
+- Hall of Lame: `/skill stats` lists the skulls who've attacked you most.
 - Addon compartment entry: left-click for options, right-click to turn it on or off.
 - `/skill status` and `/skill debug` for bug reports.

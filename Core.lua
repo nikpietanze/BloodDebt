@@ -125,7 +125,7 @@ local function printStats()
 		if a[2] ~= b[2] then return a[2] > b[2] end
 		return a[1] < b[1]
 	end)
-	ns.Print(("Hall of fame (%d players who couldn't find someone their own level):"):format(#list))
+	ns.Print(("Hall of Lame (%d players who couldn't find someone their own level):"):format(#list))
 	for i = 1, math.min(10, #list) do
 		print(("  %d. %s - %d"):format(i, list[i][1], list[i][2]))
 	end

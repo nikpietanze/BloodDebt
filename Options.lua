@@ -95,14 +95,14 @@ ns.OnLoad(function()
 	button("Simulate a gank", "Simulate", function() ns.Simulate() end,
 		"Run the real thing at your target for 8 seconds, as if they were a skull attacking you. Everyone nearby sees it. /skill stop ends it early.")
 
-	header("Hall of fame")
+	header("Hall of Lame")
 
 	button("Your gankers", "Show", function() ns.PrintStats() end,
 		"Print the skulls who've attacked you most on this character.")
 	button("Forget gankers", "Reset", function()
 		ns.db.gankers = {}
 		ns.Print("Gankers forgotten for this character.")
-	end, "Clear the hall of fame.")
+	end, "Clear the Hall of Lame.")
 
 	Settings.RegisterAddOnCategory(category)
 end)
