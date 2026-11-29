@@ -10,7 +10,7 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 ## Features
 
 - **Only for skulls.** Kicks in when an opposite-faction player who shows as a skull to you (10+ levels above) attacks you. Fair fights get nothing.
-- **For as long as it lasts.** An emote every quarter second. It stops the moment they switch targets, about a second after they stop attacking you, and when you die.
+- **For as long as it lasts.** An emote every quarter second. It pauses a second after they stop hitting you (no taunting them into finishing the job), picks up on their next hit, and stops when they switch targets or you die.
 - **Never the same one twice in a row.** `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity`, picked at random, each one on or off.
 - **They see it.** Built-in emotes cross factions, aimed right at your ganker.
 - **Emote only.** No `/say`, no `/yell`, no chat spam beyond the emotes themselves.

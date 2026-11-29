@@ -9,11 +9,10 @@
 -- die, the emotes stop.
 --
 -- They also have to be attacking: hitting you (UNIT_COMBAT on the player;
--- it can't say who, only that something did) or casting. The client can't
--- say who hit you, so "1s without a hit" would cut out between slow swings.
--- Instead an attack is over 1s after their next swing was due (their own
--- weapon speed, from UnitAttackSpeed), or, for a warrior or rogue, 1s after
--- their last hit once they're more than ~10 yards away.
+-- it can't say who, only that something did) or casting. 1s without either
+-- and the applause pauses, so a skull who's decided to leave you alone isn't
+-- taunted into coming back. Their next hit picks it up again, quietly: one
+-- fight gets one start and one end message.
 --
 -- The emotes are built-in ones (/clap and friends), which both factions see.
 -- Some emotes animate your character and WoW refuses those while you move.
@@ -43,9 +42,9 @@ local lastHit = -math.huge -- Last UNIT_COMBAT on you.
 local lastActivity = -math.huge -- Last hit on you, or the attacker seen casting.
 local hitsSeen = false -- UNIT_COMBAT has fired for you this session.
 
-local LEAVE_ALONE = 1 -- Seconds past their next due attack before it's over.
-local DEFAULT_SWING = 3 -- Weapon speed to assume when the client won't say.
-local MELEE = { WARRIOR = true, ROGUE = true } -- Can't hurt you from 10+ yards.
+local LEAVE_ALONE = 1 -- Seconds without a hit or a cast before the applause pauses.
+local paused -- { id, name, shown }: the fight the applause paused on, until it resumes or ends.
+local STOPPED = "%s stopped attacking you. They got %s."
 local nextEmote = 0
 local lastToken
 local pending -- { token, at, moving }
@@ -200,19 +199,6 @@ end
 -- Still attacking?
 ----------------------------------------------------------------------
 
--- Their slowest attack interval, melee or ranged, within sane bounds.
-function ns.SwingTime(unit)
-	local ok, main, off, ranged = pcall(UnitAttackSpeed, unit)
-	local speed = 0
-	if ok then
-		for _, value in ipairs({ known(main) or 0, known(off) or 0, known(ranged) or 0 }) do
-			if type(value) == "number" and value > speed then speed = value end
-		end
-	end
-	if speed <= 0 then speed = DEFAULT_SWING end
-	return math.min(math.max(speed, 1), 4)
-end
-
 function ns.IsCasting(unit)
 	for _, info in ipairs({ UnitCastingInfo, UnitChannelInfo }) do
 		if info then
@@ -223,24 +209,11 @@ function ns.IsCasting(unit)
 	return false
 end
 
--- A warrior or rogue more than ~10 yards away (duel range) can't be
--- hitting you. nil when the client won't say.
-local function walkedAway(unit)
-	local _, class = UnitClass(unit)
-	if not MELEE[known(class)] then return false end
-	local ok, near = pcall(CheckInteractDistance, unit, 3)
-	if not ok then return false end
-	return known(near) == false
-end
-
 -- Why the attacker counts as having left you alone, or nil if they haven't.
 -- idle: seconds since you were last hit or saw them casting.
-function ns.LeftYouAlone(unit, idle)
-	if idle > ns.SwingTime(unit) + LEAVE_ALONE then
+function ns.LeftYouAlone(idle)
+	if idle > LEAVE_ALONE then
 		return ("hasn't attacked in %.1fs"):format(idle)
-	end
-	if idle > LEAVE_ALONE and walkedAway(unit) then
-		return "walked away"
 	end
 end
 
@@ -349,13 +322,39 @@ local function finish(message)
 	end
 end
 
+-- The applause paused because they left you alone. Not over yet: their next
+-- hit resumes the same fight without new messages.
+local function pause()
+	local done = session
+	session, pending = nil, nil
+	lastFought[done.id] = now()
+	paused = { id = done.id, name = done.name, shown = done.shown }
+	ns.Debug(("%s left you alone; pausing until their next hit."):format(tostring(done.name)))
+end
+
+-- A paused fight that's over for good: print its end message.
+local function endPaused(message)
+	local done = paused
+	paused = nil
+	if done and ns.db.announce and message then
+		ns.Print(message:format(done.name or "The skull", plural(done.shown, "emote")))
+	end
+end
+
 local function begin(attacker)
+	local resumed = paused and paused.id == attacker.id and paused
+	if paused and not resumed then endPaused(STOPPED) end
+	paused = nil
 	session = {
 		id = attacker.id, name = attacker.name, level = attacker.level, unit = attacker.unit,
-		started = now(), shown = 0,
+		started = now(), shown = resumed and resumed.shown or 0,
 	}
 	nextEmote = now()
 	local name = attacker.name or "A skull"
+	if resumed then
+		ns.Debug(("%s is back at it; resuming."):format(name))
+		return
+	end
 	local fought = lastFought[attacker.id]
 	if attacker.name and not (fought and now() - fought < REFIGHT) then
 		ns.db.gankers[attacker.name] = (ns.db.gankers[attacker.name] or 0) + 1
@@ -370,6 +369,7 @@ end
 -- attacker's name and the emote count.
 function ns.Stop(message)
 	finish(message)
+	paused = nil
 end
 
 function ns.Session()
@@ -420,19 +420,25 @@ function ns.Tick()
 			if ns.IsCasting(attacker.unit) then lastActivity = t end
 			-- No UNIT_COMBAT yet this session (it may not fire on this
 			-- client): being in combat stands in for being hit.
-			local stopped = hitsSeen and ns.LeftYouAlone(attacker.unit, t - lastActivity)
-			if stopped then
-				lastScan = ("%s is targeting you but %s"):format(attacker.name or "a skull", stopped)
-				attacker = nil
+			local idle = hitsSeen and ns.LeftYouAlone(t - lastActivity)
+			if idle then
+				lastScan = ("%s is targeting you but %s"):format(attacker.name or "a skull", idle)
+				if session and session.id == attacker.id then
+					pause()
+				elseif session then
+					finish(STOPPED)
+				end
+				return
 			end
 		end
 		if not attacker then
-			finish("%s stopped attacking you. They got %s.")
+			finish(STOPPED)
+			endPaused(STOPPED)
 			stopWatchingIfIdle()
 			return
 		end
 		if session and session.id ~= attacker.id then
-			finish("%s stopped attacking you. They got %s.")
+			finish(STOPPED)
 		end
 		if not session then begin(attacker) end
 		session.unit = attacker.unit
@@ -476,6 +482,7 @@ function ns.OnDeath()
 	if session and not session.sim then
 		finish("You died. %s got %s for their trouble.")
 	end
+	endPaused("You died. %s got %s for their trouble.")
 	stopWatchingIfIdle()
 end
 
@@ -592,8 +599,9 @@ ns.OnLogin(function()
 			-- Out of combat: nobody is attacking you any more.
 			lastActivity = -math.huge
 			if session and not session.sim then
-				finish("%s stopped attacking you. They got %s.")
+				finish(STOPPED)
 			end
+			endPaused(STOPPED)
 			stopWatchingIfIdle()
 		elseif event == "PLAYER_DEAD" then
 			ns.OnDeath()

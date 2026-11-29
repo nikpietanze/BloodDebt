@@ -72,16 +72,10 @@ function M.install(root, savedDB)
 		local class = field(unit, "class")
 		if class then return class, class end
 	end
-	_G.UnitAttackSpeed = function(unit) return field(unit, "speed") or 0 end
 	_G.UnitCastingInfo = function(unit)
 		if field(unit, "casting") then return "Frostbolt" end
 	end
 	_G.UnitChannelInfo = function() end
-	-- far: more than duel range (index 3) away.
-	_G.CheckInteractDistance = function(unit, index)
-		if index == 3 then return not field(unit, "far") end
-		return true
-	end
 	_G.UnitFactionGroup = function(unit) return field(unit, "faction") end
 	_G.UnitAffectingCombat = function(unit)
 		local u = resolve(unit)
