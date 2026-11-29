@@ -15,8 +15,8 @@
 -- while you're moving is skipped while moving from then on.
 local _, ns = ...
 
-local TICK = 0.2 -- Seconds between scans while in combat.
-local SETTLE = 0.6 -- Seconds an emote gets to show in chat.
+local TICK = 0.05 -- Seconds between scans while in combat. Well under the fastest emote rate.
+local SETTLE = 0.5 -- Seconds an emote gets to show in chat.
 local MOVE_FAILS = 2 -- Refusals while moving before an emote sits out movement.
 local SIM_SECONDS = 8
 
@@ -436,7 +436,7 @@ function ns.Preview()
 		list[i] = ns.CommandFor(token)
 		last = token
 	end
-	ns.Print(("A skull attacking you would get, every %.1fs: %s ..."):format(ns.db.interval, table.concat(list, ", ")))
+	ns.Print(("A skull attacking you would get, every %gs: %s ..."):format(ns.db.interval, table.concat(list, ", ")))
 end
 
 local function targetName()

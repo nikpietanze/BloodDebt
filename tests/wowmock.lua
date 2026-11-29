@@ -141,7 +141,11 @@ function M.install(root, savedDB)
 		end,
 		SetOnValueChangedCallback = function() end,
 		CreateCheckbox = initializer,
-		CreateSlider = initializer,
+		CreateSlider = function(_, setting, options)
+			W.sliders = W.sliders or {}
+			W.sliders[#W.sliders + 1] = { key = setting.key, min = options.min, step = options.step, format = options.format }
+			return initializer()
+		end,
 		CreateSliderOptions = function(min, max, step)
 			return { min = min, max = max, step = step, SetLabelFormatter = function(self, _, fn) self.format = fn end }
 		end,

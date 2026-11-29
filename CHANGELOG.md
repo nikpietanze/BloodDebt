@@ -4,7 +4,7 @@
 
 First release.
 
-- When an opposite-faction player who shows as a skull to you (10 or more levels above you) attacks you, your character plays `/clap`, `/congratulate`, `/question`, `/golfclap` or `/pity` at them every 2 seconds, never the same one twice in a row.
+- When an opposite-faction player who shows as a skull to you (10 or more levels above you) attacks you, your character plays `/clap`, `/congratulate`, `/question`, `/golfclap` or `/pity` at them every 0.25 seconds, never the same one twice in a row.
 - Stops when they switch targets, stop hitting you for 5 seconds, leave combat or die, and when you die.
 - Finds attackers through your target, soft target, focus, mouseover, nameplates, arena opponents and your party's targets, since the combat log is restricted for addons on WoW Forever.
 - Emotes WoW refuses while you move are retried with a different emote and then skipped while moving.

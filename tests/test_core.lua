@@ -98,8 +98,44 @@ test("emotes come every interval while the attack lasts", function()
 	eq(#W.emotes, 6)
 end)
 
+test("spams at the default 0.25s, four emotes a second", function()
+	local W = fresh()
+	eq(W.ns.db.interval, 0.25)
+	ganked(W)
+	for _ = 1, 8 do
+		W.advance(0.5)
+		W.hit()
+	end
+	-- t=0 plus every 0.25s through t=4
+	assert(#W.emotes >= 16 and #W.emotes <= 17, "got " .. #W.emotes)
+	for i = 2, #W.emotes do assert(W.emotes[i][1] ~= W.emotes[i - 1][1], "back to back at " .. i) end
+end)
+
+test("people on the old 2s default move to 0.25s; other picks stay", function()
+	local W = fresh({ version = 1, interval = 2 })
+	eq(W.ns.db.interval, 0.25)
+	local W2 = fresh({ version = 1, interval = 3 })
+	eq(W2.ns.db.interval, 3)
+	local W3 = fresh({ version = 2, interval = 2 })
+	eq(W3.ns.db.interval, 2, "a deliberate 2s after the change stays")
+end)
+
+test("the interval slider goes down to 0.25s", function()
+	local W = fresh()
+	local found
+	for _, init in ipairs(W.sliders or {}) do
+		if init.key == "interval" then found = init end
+	end
+	assert(found, "interval slider")
+	eq(found.min, 0.25)
+	eq(found.step, 0.25)
+	eq(found.format(0.25), "0.25s")
+	eq(found.format(2), "2s")
+end)
+
 test("stops when they stop hitting you", function()
 	local W = fresh()
+	W.ns.db.interval = 2 -- slow, to count emotes
 	W.ns.db.grace = 5
 	ganked(W)
 	W.advance(4)
@@ -116,6 +152,7 @@ end)
 
 test("stops right away when they target someone else", function()
 	local W = fresh()
+	W.ns.db.interval = 2 -- slow, to count emotes
 	ganked(W)
 	W.advance(0.5)
 	W.units.target.target = nil
@@ -218,6 +255,7 @@ end)
 
 test("with one emote on it repeats, with none it does nothing", function()
 	local W = fresh()
+	W.ns.db.interval = 2 -- slow, to count emotes
 	for _, e in ipairs(W.ns.EMOTES) do W.ns.db[e.key] = false end
 	W.ns.db.pity = true
 	ganked(W)
@@ -253,6 +291,7 @@ end)
 
 test("holds the applause during chat lockdown", function()
 	local W = fresh()
+	W.ns.db.interval = 2 -- slow, to count emotes
 	W.lockdown = true
 	ganked(W)
 	W.advance(3)
@@ -371,6 +410,7 @@ end)
 test("/skill sim runs the loop on anyone for a few seconds", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true, faction = "Alliance", level = 30 }
+	W.ns.db.interval = 2
 	W.slash("sim 6")
 	W.advance(10)
 	eq(#W.emotes, 3) -- t=0, 2, 4
@@ -398,7 +438,7 @@ end)
 
 test("old or broken saved settings are repaired", function()
 	local W = fresh({ interval = "fast", clap = false })
-	eq(W.ns.db.interval, 2)
+	eq(W.ns.db.interval, 0.25)
 	eq(W.ns.db.clap, false, "kept")
 	eq(W.ns.db.pity, true, "filled in")
 end)

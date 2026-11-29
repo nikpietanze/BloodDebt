@@ -10,10 +10,11 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 |---|---|
 | Load | No Lua errors on login or `/reload`. Skill Issue appears in the AddOns list with its skull icon. |
 | Options | `/skill` opens Esc → Options → AddOns → Skill Issue with the Applause, Emotes, Where, Try it and Hall of fame sections. |
-| Sliders | Levels above you reads `10+ (skull)` at 10. Seconds between emotes steps by 0.5. |
+| Sliders | Levels above you reads `10+ (skull)` at 10. Seconds between emotes goes from 0.25s to 10s in 0.25s steps. |
 | Gray out | Turning off **Applaud skulls who attack you** grays out everything under it. |
 | Defaults | The panel's Defaults button restores every setting. |
 | Compartment | The Skill Issue entry in the minimap addons menu opens options on left-click and toggles on/off on right-click. |
+| Throttle | At 0.25s for a full 8-second `/skill sim`, no "you're sending too many messages" warning or chat squelch. |
 | Status | `/skill status` prints the version, client build, settings, zone, lockdown, hits seen and the last scan. |
 
 ## Emotes
@@ -22,7 +23,7 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 |---|---|
 | Tokens | `/skill test` on a target, five or more times, plays each of `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity` at them, never the same one twice in a row. |
 | Preview | `/skill preview` prints eight emotes with no repeats back to back, and nothing is sent. |
-| Simulate | `/skill sim` on a target plays an emote every 2 seconds for 8 seconds, then prints `Simulation over`. `/skill stop` ends it early. |
+| Simulate | `/skill sim` on a target plays an emote every 0.25 seconds for 8 seconds, then prints `Simulation over`. `/skill stop` ends it early. |
 | Moving | `/skill sim 20` and run around. Debug shows any emote that `didn't show while moving`; after two, it's skipped while moving, and the rest keep playing. Stop and everything plays again. `/skill status` lists what's skipped while moving. |
 | Aim off | With **Aim the emotes at the attacker** off, emotes play with no target. |
 
@@ -32,7 +33,7 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 |---|---|
 | Hits | Get hit by anything with debug on: `/skill status` shows `hits seen=true`. If it stays `false` after being hit, UNIT_COMBAT isn't firing and Skill Issue is using "in combat" instead. |
 | Start | A skull attacks you: the start message prints and the first emote plays at them right away. |
-| Repeat | Emotes keep coming every 2 seconds while they're attacking, never the same twice in a row. |
+| Repeat | Emotes keep coming every 0.25 seconds while they're attacking, never the same twice in a row. |
 | Nameplate | Target something else while the skull keeps attacking: emotes continue, aimed at their nameplate (enemy nameplates on). |
 | Retarget | The skull targets someone else: emotes stop within a fraction of a second. |
 | Stop hitting | The skull keeps you targeted but stops attacking: emotes stop after 5 seconds. |

@@ -23,7 +23,7 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 ```
 
 - **Only for skulls.** It kicks in when an opposite-faction player 10 or more levels above you (the skull on their portrait) attacks you. Same-level fights are fair, so they get nothing. You can lower the gap if you like.
-- **As long as it lasts.** One emote every two seconds while they're on you. It stops when they switch targets, stop hitting you, leave combat or die, and when you die.
+- **As long as it lasts.** An emote every quarter second while they're on you: spam, not a slow clap. It stops when they switch targets, stop hitting you, leave combat or die, and when you die.
 - **Never the same one twice in a row.** A random pick from the emotes you have on, skipping whichever one just played.
 - **They see it.** Built-in emotes cross factions, so your ganker reads every clap aimed at them.
 - **Emote only.** No `/say`, no `/yell`, no whispers, nothing but built-in emotes.
@@ -35,7 +35,7 @@ Everything is under **Esc → Options → AddOns → Skill Issue** (or type `/sk
 
 | Section | Settings |
 |---|---|
-| Applause | Applaud skulls who attack you (master switch), levels above you (10+ is the skull, the default), seconds between emotes (2 by default), stop after no hits for (5 seconds by default), aim the emotes at the attacker, tell me when it starts and stops |
+| Applause | Applaud skulls who attack you (master switch), levels above you (10+ is the skull, the default), seconds between emotes (0.25 by default, up to 10), stop after no hits for (5 seconds by default), aim the emotes at the attacker, tell me when it starts and stops |
 | Emotes | `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity`, each on or off |
 | Where | World PvP, battlegrounds, arenas |
 | Try it | **Preview** (the emotes a skull would get, printed only for you), **Test** (one real emote at your target), **Simulate** (the real loop at your target for 8 seconds) |
@@ -51,7 +51,7 @@ WoW Forever's client restricts the combat log for addons, so Skill Issue can't r
 2. shows as a skull to you (`UnitLevel` returns -1 for hostile players 10 or more levels above you; with a smaller gap set, their level is compared with yours),
 3. has you targeted and is in combat.
 
-It also has to have been hitting you: something has swung at you (hit, miss, dodge, parry, absorb) within the last 5 seconds. With all of that true, the applause starts right away and goes on every 2 seconds. When any of it stops being true, or you die, it stops.
+It also has to have been hitting you: something has swung at you (hit, miss, dodge, parry, absorb) within the last 5 seconds. With all of that true, the applause starts right away and goes on every 0.25 seconds. When any of it stops being true, or you die, it stops.
 
 Turn on enemy nameplates (default key: **Ctrl+V**) for the best detection. A skull who's attacking you is usually your target or soft target anyway, but a nameplate means Skill Issue sees them even when you're targeting something else.
 

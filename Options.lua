@@ -69,8 +69,9 @@ ns.OnLoad(function()
 	slider("levelGap", "Levels above you", 1, 10, 1, ns.FormatGap,
 		"How much higher than you an attacker has to be. WoW shows a skull at 10 or more, which is the default. Lower it to also applaud smaller gaps.",
 		enabled, "enabled")
-	slider("interval", "Seconds between emotes", 1, 10, 0.5, function(value) return ("%.1fs"):format(value) end,
-		"How fast the applause goes. Very low values can trip WoW's chat throttle.", enabled, "enabled")
+	slider("interval", "Seconds between emotes", 0.25, 10, 0.25, function(value) return ("%gs"):format(value) end,
+		"How fast the applause goes. 0.25s, the default, is as fast as it gets: spam. Each emote also waits for the last one to show in chat.",
+		enabled, "enabled")
 	slider("grace", "Stop after no hits for", 2, 15, 1, function(value) return ("%ds"):format(value) end,
 		"An attacker who still has you targeted but hasn't swung at you for this long has stopped attacking. Switching targets or leaving combat stops it right away.",
 		enabled, "enabled")

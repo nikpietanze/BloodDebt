@@ -16,11 +16,11 @@ ns.EMOTES = {
 	{ key = "pity", token = "PITY", command = "/pity", tooltip = "Look down upon them with pity." },
 }
 
-local DB_VERSION = 1
+local DB_VERSION = 2
 ns.DEFAULTS = {
 	enabled = true,
 	levelGap = 10, -- Levels above you before someone counts. 10 is the skull.
-	interval = 2, -- Seconds between emotes.
+	interval = 0.25, -- Seconds between emotes. The point is to spam.
 	grace = 5, -- Seconds without a hit before an attack counts as over.
 	aim = true, -- Aim each emote at the attacker.
 	announce = true, -- Print a line in your chat window when it starts and stops.
@@ -70,6 +70,9 @@ local function copy(value)
 end
 
 function ns.Migrate(db)
+	-- Version 1's default was 2 seconds between emotes; move people still on
+	-- it to the new spammy default.
+	if (db.version or 0) < 2 and db.interval == 2 then db.interval = nil end
 	for key, value in pairs(ns.DEFAULTS) do
 		if db[key] == nil or type(db[key]) ~= type(value) then
 			db[key] = copy(value)
@@ -106,7 +109,7 @@ local function printStatus()
 	for _, e in ipairs(ns.EMOTES) do
 		if d[e.key] then emotes[#emotes + 1] = e.command end
 	end
-	print(("  %s | gap=%d interval=%.1fs grace=%ds aim=%s announce=%s | bg=%s arena=%s world=%s"):format(
+	print(("  %s | gap=%d interval=%gs grace=%ds aim=%s announce=%s | bg=%s arena=%s world=%s"):format(
 		onOff(d.enabled), d.levelGap, d.interval, d.grace, onOff(d.aim), onOff(d.announce),
 		onOff(d.battlegrounds), onOff(d.arenas), onOff(d.world)))
 	print("  emotes: " .. (#emotes > 0 and table.concat(emotes, " ") or "none"))
