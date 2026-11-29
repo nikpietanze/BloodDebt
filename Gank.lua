@@ -3,7 +3,7 @@
 -- Forever's client is Midnight-derived: the combat log is restricted for
 -- addons, so it can't say who hit you. Instead, while you're in combat,
 -- Skill Issue looks at every enemy it can see (target, soft target, focus,
--- mouseover, nameplates, arena and party targets) for an opposite-faction
+-- mouseover, nameplates and party targets) for an opposite-faction
 -- player who shows as a skull, has you targeted and is in combat. It's on
 -- or off: the scan runs every 0.05s, and the moment they retarget, leave
 -- combat or die, or you die, the emotes stop. To start, something has to
@@ -58,12 +58,9 @@ function ns.ZoneType()
 	return instanceType
 end
 
+-- World PvP only: never in battlegrounds, arenas or dungeons.
 function ns.ZoneAllowed()
-	local zone = ns.ZoneType()
-	if zone == "battleground" then return ns.db.battlegrounds end
-	if zone == "arena" then return ns.db.arenas end
-	if zone == "world" then return ns.db.world end
-	return false
+	return ns.ZoneType() == "world"
 end
 
 function ns.InChatLockdown()
@@ -127,7 +124,6 @@ end
 
 local BASE_UNITS = {
 	"target", "softenemy", "focus", "mouseover",
-	"arena1", "arena2", "arena3", "arena4", "arena5",
 	"party1target", "party2target", "party3target", "party4target",
 }
 
@@ -355,7 +351,7 @@ function ns.Tick()
 		elseif known(UnitIsDeadOrGhost("player")) then
 			reason = "You died. %s got %s for their trouble."
 		elseif not ns.ZoneAllowed() then
-			reason = "%s is safe here: Skill Issue is off for this kind of zone."
+			reason = "%s is safe here: Skill Issue is for world PvP only."
 		end
 		if reason then
 			finish(reason)

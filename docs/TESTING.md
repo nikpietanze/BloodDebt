@@ -9,7 +9,7 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 | Check | Expected result |
 |---|---|
 | Load | No Lua errors on login or `/reload`. Skill Issue appears in the AddOns list with its skull icon. |
-| Options | `/skill` opens Esc → Options → AddOns → Skill Issue with the Applause, Emotes, Where, Try it and Hall of fame sections. |
+| Options | `/skill` opens Esc → Options → AddOns → Skill Issue with the Applause, Emotes, Try it and Hall of fame sections. |
 | Sliders | Levels above you reads `10+ (skull)` at 10. Seconds between emotes goes from 0.25s to 10s in 0.25s steps. |
 | Gray out | Turning off **Applaud skulls who attack you** grays out everything under it. |
 | Defaults | The panel's Defaults button restores every setting. |
@@ -40,7 +40,7 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 | Death | You die: the death message prints with the emote count, and nothing plays while dead or as a ghost. |
 | Not a skull | An enemy 9 levels above you attacks: nothing. Set Levels above you to 5: now they get applauded. |
 | Same faction | A same-faction player 10+ levels above you in a duel or FFA zone: nothing. |
-| Zones | Each of World PvP, Battlegrounds and Arenas turns it off in that kind of zone. |
+| World only | A skull-level gap can't happen in a battleground, but with Levels above you lowered, an enemy attacking you in a battleground, arena or dungeon gets nothing. |
 | Hall of fame | `/skill stats` lists the skull once for that fight. |
 
 ## Visibility (needs someone on the other faction)

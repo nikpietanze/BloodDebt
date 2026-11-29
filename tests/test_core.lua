@@ -337,18 +337,19 @@ test("turning off mid-gank stops it", function()
 	eq(#W.emotes, 1)
 end)
 
-test("zone toggles", function()
-	local W = fresh()
-	W.ns.db.world = false
+test("world PvP only", function()
+	for _, kind in ipairs({ "pvp", "arena", "party", "raid" }) do
+		local W = fresh()
+		W.instance = { true, kind }
+		ganked(W)
+		W.advance(1)
+		eq(#W.emotes, 0, "nothing in " .. kind)
+	end
+	local W = fresh({ world = false, battlegrounds = true, arenas = true })
+	eq(W.ns.db.world, nil, "old zone toggles are cleared")
+	eq(W.ns.db.battlegrounds, nil)
 	ganked(W)
-	eq(#W.emotes, 0)
-	W.instance = { true, "pvp" }
-	W.hit()
-	eq(#W.emotes, 1, "battlegrounds still on")
-	local W2 = fresh()
-	W2.instance = { true, "party" }
-	ganked(W2)
-	eq(#W2.emotes, 0, "never in dungeons")
+	eq(#W.emotes, 1, "and the world is always on")
 end)
 
 test("works without UNIT_COMBAT by falling back on being in combat", function()

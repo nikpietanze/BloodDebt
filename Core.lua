@@ -29,10 +29,6 @@ ns.DEFAULTS = {
 	question = true,
 	golfclap = true,
 	pity = true,
-	-- Where
-	world = true,
-	battlegrounds = true,
-	arenas = true,
 	gankers = {}, -- Fights by attacker name.
 	debug = false,
 }
@@ -74,6 +70,8 @@ function ns.Migrate(db)
 	if (db.version or 0) < 2 and db.interval == 2 then db.interval = nil end
 	-- The grace period is gone: an attack is on or off, and stops at once.
 	db.grace = nil
+	-- World PvP only now: the zone toggles are gone.
+	db.world, db.battlegrounds, db.arenas = nil, nil, nil
 	for key, value in pairs(ns.DEFAULTS) do
 		if db[key] == nil or type(db[key]) ~= type(value) then
 			db[key] = copy(value)
@@ -110,9 +108,8 @@ local function printStatus()
 	for _, e in ipairs(ns.EMOTES) do
 		if d[e.key] then emotes[#emotes + 1] = e.command end
 	end
-	print(("  %s | gap=%d interval=%gs aim=%s announce=%s | bg=%s arena=%s world=%s"):format(
-		onOff(d.enabled), d.levelGap, d.interval, onOff(d.aim), onOff(d.announce),
-		onOff(d.battlegrounds), onOff(d.arenas), onOff(d.world)))
+	print(("  %s | gap=%d interval=%gs aim=%s announce=%s"):format(
+		onOff(d.enabled), d.levelGap, d.interval, onOff(d.aim), onOff(d.announce)))
 	print("  emotes: " .. (#emotes > 0 and table.concat(emotes, " ") or "none"))
 	for _, line in ipairs(ns.StatusLines()) do print("  " .. line) end
 end

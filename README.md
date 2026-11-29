@@ -5,7 +5,7 @@
 <h1 align="center">Skill Issue</h1>
 
 <p align="center">
-  A small World of Warcraft: Forever addon for the receiving end of a gank. When an enemy player who shows as a skull to you starts attacking you, your character gives them the applause they deserve: <code>/clap</code>, <code>/congratulate</code>, <code>/question</code>, <code>/golfclap</code> and <code>/pity</code>, never the same one twice in a row, until they stop or you die.
+  A small World of Warcraft: Forever addon for the receiving end of a world PvP gank. When an enemy player who shows as a skull to you starts attacking you, your character gives them the applause they deserve: <code>/clap</code>, <code>/congratulate</code>, <code>/question</code>, <code>/golfclap</code> and <code>/pity</code>, never the same one twice in a row, until they stop or you die.
 </p>
 
 <p align="center">
@@ -37,15 +37,14 @@ Everything is under **Esc → Options → AddOns → Skill Issue** (or type `/sk
 |---|---|
 | Applause | Applaud skulls who attack you (master switch), levels above you (10+ is the skull, the default), seconds between emotes (0.25 by default, up to 10), aim the emotes at the attacker, tell me when it starts and stops |
 | Emotes | `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity`, each on or off |
-| Where | World PvP, battlegrounds, arenas |
 | Try it | **Preview** (the emotes a skull would get, printed only for you), **Test** (one real emote at your target), **Simulate** (the real loop at your target for 8 seconds) |
 | Hall of fame | **Your gankers** and **Forget gankers** |
 
-Options that depend on the master switch gray out while it's off, and the panel's **Defaults** button restores everything.
+It only runs in the open world: never in battlegrounds, arenas or dungeons. Options that depend on the master switch gray out while it's off, and the panel's **Defaults** button restores everything.
 
 ## How it works
 
-WoW Forever's client restricts the combat log for addons, so Skill Issue can't read who hit you directly. Instead, while you're in combat, it looks at every enemy it can see (your target, soft target, focus, mouseover, nameplates, arena opponents and your party's targets) for a player who:
+WoW Forever's client restricts the combat log for addons, so Skill Issue can't read who hit you directly. Instead, while you're in combat, it looks at every enemy it can see (your target, soft target, focus, mouseover, nameplates and your party's targets) for a player who:
 
 1. is on the other faction,
 2. shows as a skull to you (`UnitLevel` returns -1 for hostile players 10 or more levels above you; with a smaller gap set, their level is compared with yours),
@@ -67,7 +66,7 @@ WoW Forever also locks chat for addons at certain times. During a lockdown the a
 | `/skill on` / `/skill off` | Turn it on or off |
 | `/skill preview` | Print the emotes a skull would get. Only you see it |
 | `/skill test` | Play one real emote at your target |
-| `/skill sim [seconds]` | Run the real thing at your target for 8 seconds (or 2 to 60), ignoring level, faction and zone. Handy with a friend |
+| `/skill sim [seconds]` | Run the real thing at your target for 8 seconds (or 2 to 60), ignoring level, faction and where you are. Handy with a friend |
 | `/skill stop` | Stop whatever's running |
 | `/skill stats` | Your ten most frequent gankers on this character |
 | `/skill status` | Print client, settings, detection and lockdown details for bug reports |
@@ -91,7 +90,7 @@ The logic runs against a mocked client outside the game:
 lua5.1 tests/test_core.lua .
 ```
 
-The suite covers skull and faction checks, targeting, stopping the instant the attack ends, death, chat lockdown, the no-repeat rule, emotes refused while moving, zones, the hall of fame, slash commands and the options panel. [docs/TESTING.md](docs/TESTING.md) is the in-game checklist.
+The suite covers skull and faction checks, targeting, stopping the instant the attack ends, death, chat lockdown, the no-repeat rule, emotes refused while moving, world-only, the hall of fame, slash commands and the options panel. [docs/TESTING.md](docs/TESTING.md) is the in-game checklist.
 
 ## Bugs and ideas
 

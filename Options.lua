@@ -65,7 +65,7 @@ ns.OnLoad(function()
 	header("Applause")
 
 	local enabled = checkbox("enabled", "Applaud skulls who attack you",
-		"When an enemy player who shows as a skull to you (10 or more levels above you) attacks you, emote at them until they stop or you die.")
+		"When an enemy player who shows as a skull to you (10 or more levels above you) attacks you in the open world, emote at them until they stop or you die. Never in battlegrounds, arenas or dungeons.")
 	slider("levelGap", "Levels above you", 1, 10, 1, ns.FormatGap,
 		"How much higher than you an attacker has to be. WoW shows a skull at 10 or more, which is the default. Lower it to also applaud smaller gaps.",
 		enabled, "enabled")
@@ -85,12 +85,6 @@ ns.OnLoad(function()
 		checkbox(e.key, e.command, e.tooltip .. " Never played twice in a row while another emote is on.",
 			enabled, "enabled")
 	end
-
-	header("Where")
-
-	checkbox("world", "World PvP", "Applaud outside instances.", enabled, "enabled")
-	checkbox("battlegrounds", "Battlegrounds", "Applaud in battlegrounds.", enabled, "enabled")
-	checkbox("arenas", "Arenas", "Applaud in arenas.", enabled, "enabled")
 
 	header("Try it")
 

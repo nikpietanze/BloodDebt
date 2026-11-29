@@ -21,7 +21,7 @@ body:
     id: where
     attributes:
       label: Where were you?
-      options: ["World PvP", "Battleground", "Arena", "Not PvP"]
+      options: ["Open world", "Battleground, arena or dungeon"]
   - type: textarea
     id: debug
     attributes:

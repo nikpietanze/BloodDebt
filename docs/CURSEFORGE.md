@@ -16,7 +16,7 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 - **Emote only.** No `/say`, no `/yell`, no chat spam beyond the emotes themselves.
 - **Works on the run.** Emotes WoW refuses while you move are swapped for ones it allows.
 - **Hall of fame.** Counts the skulls who've attacked you, by name.
-- **Configurable.** Level gap, emote speed, aiming, and world PvP, battleground and arena toggles. All in Esc → Options → AddOns.
+- **Configurable.** Level gap, emote speed, aiming and each emote. All in Esc → Options → AddOns.
 
 ## Commands
 
@@ -30,6 +30,7 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 
 ## Good to know
 
+- World PvP only. It never runs in battlegrounds, arenas or dungeons.
 - Turn on enemy nameplates (Ctrl+V) so Skill Issue can see a skull even when they aren't your target.
 - If WoW has chat locked for addons, the applause waits and resumes if they're still at it.
 
