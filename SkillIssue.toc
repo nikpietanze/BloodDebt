@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Skill Issue
+## Notes: When a skull-level enemy player attacks you, applaud them. /clap, /congratulate, /question, /golfclap and /pity until they stop or you die.
+## Author: Skill Issue contributors
+## Version: @project-version@
+## IconTexture: Interface\Icons\INV_Misc_Bone_HumanSkull_01
+## Category: PvP
+## X-License: MIT
+## X-Website: https://github.com/nikpietanze/SkillIssue
+## X-Category: PvP
+## SavedVariablesPerCharacter: SkillIssueDB
+## AddonCompartmentFunc: SkillIssue_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: SkillIssue_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: SkillIssue_OnCompartmentLeave
+
+Core.lua
+Gank.lua
+Options.lua
