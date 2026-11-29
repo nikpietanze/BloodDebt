@@ -4,11 +4,16 @@
 -- addons, so it can't say who hit you. Instead, while you're in combat,
 -- Skill Issue looks at every enemy it can see (target, soft target, focus,
 -- mouseover, nameplates and party targets) for an opposite-faction
--- player who shows as a skull, has you targeted and is in combat. It's on
--- or off: the scan runs every 0.05s, and the moment they retarget, leave
--- combat or die, or you die, the emotes stop. To start, something has to
--- have hit you (UNIT_COMBAT on the player) since you entered combat, so a
--- skull who merely looks at you mid-fight doesn't set it off.
+-- player who shows as a skull, has you targeted and is in combat. The scan
+-- runs every 0.05s: the moment they retarget, leave combat or die, or you
+-- die, the emotes stop.
+--
+-- They also have to be attacking: hitting you (UNIT_COMBAT on the player;
+-- it can't say who, only that something did) or casting. The client can't
+-- say who hit you, so "1s without a hit" would cut out between slow swings.
+-- Instead an attack is over 1s after their next swing was due (their own
+-- weapon speed, from UnitAttackSpeed), or, for a warrior or rogue, 1s after
+-- their last hit once they're more than ~10 yards away.
 --
 -- The emotes are built-in ones (/clap and friends), which both factions see.
 -- Some emotes animate your character and WoW refuses those while you move.
@@ -34,9 +39,13 @@ end
 
 local playerGUID
 local session -- { id, name, level, unit, started, shown, sim, untilTime }
-local lastHit = -math.huge
+local lastHit = -math.huge -- Last UNIT_COMBAT on you.
+local lastActivity = -math.huge -- Last hit on you, or the attacker seen casting.
 local hitsSeen = false -- UNIT_COMBAT has fired for you this session.
-local hitThisCombat = false -- Something has hit you since you entered combat.
+
+local LEAVE_ALONE = 1 -- Seconds past their next due attack before it's over.
+local DEFAULT_SWING = 3 -- Weapon speed to assume when the client won't say.
+local MELEE = { WARRIOR = true, ROGUE = true } -- Can't hurt you from 10+ yards.
 local nextEmote = 0
 local lastToken
 local pending -- { token, at, moving }
@@ -185,6 +194,54 @@ function ns.FindAttacker()
 		lastScan = "no enemy players in sight"
 	end
 	return found
+end
+
+----------------------------------------------------------------------
+-- Still attacking?
+----------------------------------------------------------------------
+
+-- Their slowest attack interval, melee or ranged, within sane bounds.
+function ns.SwingTime(unit)
+	local ok, main, off, ranged = pcall(UnitAttackSpeed, unit)
+	local speed = 0
+	if ok then
+		for _, value in ipairs({ known(main) or 0, known(off) or 0, known(ranged) or 0 }) do
+			if type(value) == "number" and value > speed then speed = value end
+		end
+	end
+	if speed <= 0 then speed = DEFAULT_SWING end
+	return math.min(math.max(speed, 1), 4)
+end
+
+function ns.IsCasting(unit)
+	for _, info in ipairs({ UnitCastingInfo, UnitChannelInfo }) do
+		if info then
+			local ok, name = pcall(info, unit)
+			if ok and name ~= nil then return true end
+		end
+	end
+	return false
+end
+
+-- A warrior or rogue more than ~10 yards away (duel range) can't be
+-- hitting you. nil when the client won't say.
+local function walkedAway(unit)
+	local _, class = UnitClass(unit)
+	if not MELEE[known(class)] then return false end
+	local ok, near = pcall(CheckInteractDistance, unit, 3)
+	if not ok then return false end
+	return known(near) == false
+end
+
+-- Why the attacker counts as having left you alone, or nil if they haven't.
+-- idle: seconds since you were last hit or saw them casting.
+function ns.LeftYouAlone(unit, idle)
+	if idle > ns.SwingTime(unit) + LEAVE_ALONE then
+		return ("hasn't attacked in %.1fs"):format(idle)
+	end
+	if idle > LEAVE_ALONE and walkedAway(unit) then
+		return "walked away"
+	end
 end
 
 ----------------------------------------------------------------------
@@ -358,16 +415,17 @@ function ns.Tick()
 			stopWatchingIfIdle()
 			return
 		end
-		-- No UNIT_COMBAT yet this session (it may not fire on this client):
-		-- being in combat stands in for being hit.
-		local hit
-		if hitsSeen then
-			hit = hitThisCombat
-		else
-			hit = known(UnitAffectingCombat("player")) and true or false
+		local attacker = known(UnitAffectingCombat("player")) and ns.FindAttacker()
+		if attacker then
+			if ns.IsCasting(attacker.unit) then lastActivity = t end
+			-- No UNIT_COMBAT yet this session (it may not fire on this
+			-- client): being in combat stands in for being hit.
+			local stopped = hitsSeen and ns.LeftYouAlone(attacker.unit, t - lastActivity)
+			if stopped then
+				lastScan = ("%s is targeting you but %s"):format(attacker.name or "a skull", stopped)
+				attacker = nil
+			end
 		end
-		local attacker = hit and ns.FindAttacker()
-		if not hit then lastScan = "nothing has hit you this fight" end
 		if not attacker then
 			finish("%s stopped attacking you. They got %s.")
 			stopWatchingIfIdle()
@@ -405,8 +463,8 @@ local IGNORED_COMBAT = { HEAL = true, ENERGIZE = true }
 function ns.OnUnitCombat(unit, action)
 	if unit ~= "player" or isSecret(action) or IGNORED_COMBAT[action] then return end
 	hitsSeen = true
-	hitThisCombat = true
 	lastHit = now()
+	lastActivity = lastHit
 	if ns.db.enabled then
 		watch()
 		if not session then ns.Tick() end
@@ -414,7 +472,7 @@ function ns.OnUnitCombat(unit, action)
 end
 
 function ns.OnDeath()
-	hitThisCombat = false
+	lastActivity = -math.huge
 	if session and not session.sim then
 		finish("You died. %s got %s for their trouble.")
 	end
@@ -495,7 +553,7 @@ function ns.StatusLines()
 			tostring(ns.ZoneAllowed()), tostring(ns.InChatLockdown()),
 			tostring(known(UnitAffectingCombat("player")) and true or false), tostring(isMoving())),
 		("counts as a gank: opposite faction, %s levels above you, targeting you, in combat"):format(skull),
-		("hits seen=%s hit this fight=%s last hit=%s"):format(tostring(hitsSeen), tostring(hitThisCombat),
+		("hits seen=%s last hit=%s"):format(tostring(hitsSeen),
 			lastHit > -math.huge and ("%.1fs ago"):format(t - lastHit) or "never"),
 		"last scan: " .. lastScan,
 		"now: " .. (session and ((session.sim and "simulating on " or "applauding ") .. tostring(session.name)
@@ -532,7 +590,7 @@ ns.OnLogin(function()
 			if ns.db.enabled then watch() end
 		elseif event == "PLAYER_REGEN_ENABLED" then
 			-- Out of combat: nobody is attacking you any more.
-			hitThisCombat = false
+			lastActivity = -math.huge
 			if session and not session.sim then
 				finish("%s stopped attacking you. They got %s.")
 			end

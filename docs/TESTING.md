@@ -36,7 +36,9 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 | Repeat | Emotes keep coming every 0.25 seconds while they're attacking, never the same twice in a row. |
 | Nameplate | Target something else while the skull keeps attacking: emotes continue, aimed at their nameplate (enemy nameplates on). |
 | Retarget | The skull targets someone else: emotes stop at once (within 0.05s). |
-| Stop | The skull keeps you targeted but stops attacking: emotes stop when their combat flag drops (a few seconds, WoW's own timer). Retargeting stops them at once. |
+| Stop | The skull keeps you targeted but stops attacking: emotes stop 1s after their next swing was due (their weapon speed + 1s after their last hit). A warrior or rogue walking 10+ yards away stops them 1s after their last hit. Retargeting stops them at once. Debug and `/skill status` say why (`hasn't attacked in Xs` or `walked away`). |
+| Slow swings | A skull with a slow two-hander keeps the emotes going between swings, without stop and start messages. |
+| Casting | A caster skull keeps the emotes going while casting at you. |
 | Death | You die: the death message prints with the emote count, and nothing plays while dead or as a ghost. |
 | Not a skull | An enemy 9 levels above you attacks: nothing. Set Levels above you to 5: now they get applauded. |
 | Same faction | A same-faction player 10+ levels above you in a duel or FFA zone: nothing. |
@@ -62,3 +64,6 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 - `UnitIsUnit("nameplateNtarget", "player")` works on enemy players in the open world, or its GUID fallback does.
 - `C_ChatInfo.PerformEmote(token, unit, true)` aims at the unit and suppresses the "can't do that while moving" error.
 - Which of the five emotes WoW refuses while you move.
+- `UnitAttackSpeed` returns an enemy player's weapon speed (not secret). If it doesn't, the 3s default is used.
+- `UnitCastingInfo`/`UnitChannelInfo` work on enemy nameplates and targets in the open world.
+- `CheckInteractDistance(unit, 3)` works on hostile players in combat. If it's blocked, walking away falls back to the swing rule.

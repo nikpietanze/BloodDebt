@@ -133,12 +133,75 @@ test("the interval slider goes down to 0.25s", function()
 	eq(found.format(2), "2s")
 end)
 
-test("no timer: keeps going while they're on you, even between hits", function()
+test("keeps going between slow swings", function()
 	local W = fresh()
-	W.ns.db.interval = 2 -- slow, to count emotes
-	ganked(W)
-	W.advance(30.1) -- no further hits, but still targeting you and in combat
-	eq(#W.emotes, 16, "t=0..30 every 2s")
+	ganked(W, { speed = 3.6 }) -- a slow two-hander
+	for _ = 1, 6 do
+		W.advance(3.6)
+		W.hit()
+	end
+	assert(W.ns.Session(), "still going")
+	assert(not printedMatch(W, "stopped attacking"), "never cut out between swings")
+end)
+
+test("stops 1s after their next swing was due", function()
+	local W = fresh()
+	ganked(W, { speed = 2 })
+	W.advance(2.9)
+	assert(W.ns.Session(), "next swing due at 2s, plus 1s")
+	W.advance(0.2)
+	eq(W.ns.Session(), nil, "over at 3s")
+	assert(printedMatch(W, "Gorgrom stopped attacking you"))
+end)
+
+test("assumes a 3s swing when the client won't say", function()
+	local W = fresh()
+	ganked(W) -- no speed
+	W.advance(3.9)
+	assert(W.ns.Session())
+	W.advance(0.2)
+	eq(W.ns.Session(), nil)
+end)
+
+test("casting at you counts as attacking", function()
+	local W = fresh()
+	ganked(W, { speed = 2, casting = true })
+	W.advance(10)
+	assert(W.ns.Session(), "still casting")
+	W.units.target.casting = false
+	W.advance(2.9)
+	assert(W.ns.Session())
+	W.advance(0.2)
+	eq(W.ns.Session(), nil, "1s past a swing after the cast ended")
+end)
+
+test("a warrior who walks away stops it 1s after their last hit", function()
+	local W = fresh()
+	ganked(W, { class = "WARRIOR", speed = 3.6 })
+	W.units.target.far = true
+	W.advance(0.9)
+	assert(W.ns.Session())
+	W.advance(0.2)
+	eq(W.ns.Session(), nil, "out of reach and quiet for 1s")
+end)
+
+test("a hunter at range isn't cut off between shots", function()
+	local W = fresh()
+	ganked(W, { class = "HUNTER", speed = 3, far = true })
+	W.advance(2.9)
+	W.hit()
+	W.advance(2.9)
+	assert(W.ns.Session(), "still shooting")
+end)
+
+test("starts again when they come back", function()
+	local W = fresh()
+	ganked(W, { speed = 2 })
+	W.advance(5)
+	eq(W.ns.Session(), nil)
+	W.hit()
+	assert(W.ns.Session(), "back on the next hit")
+	eq(W.ns.db.gankers.Gorgrom, 1, "same fight")
 end)
 
 test("stops the instant they leave combat", function()

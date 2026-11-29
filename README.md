@@ -23,7 +23,7 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 ```
 
 - **Only for skulls.** It kicks in when an opposite-faction player 10 or more levels above you (the skull on their portrait) attacks you. Same-level fights are fair, so they get nothing. You can lower the gap if you like.
-- **As long as it lasts.** An emote every quarter second while they're on you: spam, not a slow clap. It's on or off: the instant they switch targets, leave combat or die, or you die, it stops.
+- **As long as it lasts.** An emote every quarter second while they're on you: spam, not a slow clap. It stops the moment they switch targets or die, a second after they stop attacking you, or when you die.
 - **Never the same one twice in a row.** A random pick from the emotes you have on, skipping whichever one just played.
 - **They see it.** Built-in emotes cross factions, so your ganker reads every clap aimed at them.
 - **Emote only.** No `/say`, no `/yell`, no whispers, nothing but built-in emotes.
@@ -50,7 +50,7 @@ WoW Forever's client restricts the combat log for addons, so Skill Issue can't r
 2. shows as a skull to you (`UnitLevel` returns -1 for hostile players 10 or more levels above you; with a smaller gap set, their level is compared with yours),
 3. has you targeted and is in combat.
 
-To start, something has to have hit you (hit, miss, dodge, parry, absorb) since you entered combat, so a skull who only targets you mid-fight doesn't set it off. From then on it's on or off: the check runs 20 times a second, the applause goes on every 0.25 seconds while all of that is true, and stops the instant any of it isn't, or you die. WoW keeps a player flagged in combat for a few seconds after their last attack, so a skull who keeps you targeted and walks away gets applauded until their combat flag drops.
+They also have to be attacking you: something hitting you (hit, miss, dodge, parry, absorb) or them casting. WoW Forever won't tell addons who hit you, only that something did, so "1 second without a hit" would cut out between slow weapon swings. Instead, the attack is over 1 second after their next swing was due, going by their own weapon speed. A warrior or rogue who walks more than about 10 yards away is over 1 second after their last hit. Switching targets, leaving combat, dying, or you dying stops it at once (the check runs 20 times a second). If they come back and hit you again, it starts again.
 
 Turn on enemy nameplates (default key: **Ctrl+V**) for the best detection. A skull who's attacking you is usually your target or soft target anyway, but a nameplate means Skill Issue sees them even when you're targeting something else.
 
@@ -90,7 +90,7 @@ The logic runs against a mocked client outside the game:
 lua5.1 tests/test_core.lua .
 ```
 
-The suite covers skull and faction checks, targeting, stopping the instant the attack ends, death, chat lockdown, the no-repeat rule, emotes refused while moving, world-only, the Hall of Lame, slash commands and the options panel. [docs/TESTING.md](docs/TESTING.md) is the in-game checklist.
+The suite covers skull and faction checks, targeting, stopping a second after they leave you alone (swing timing, casting, walking away), death, chat lockdown, the no-repeat rule, emotes refused while moving, world-only, the Hall of Lame, slash commands and the options panel. [docs/TESTING.md](docs/TESTING.md) is the in-game checklist.
 
 ## Bugs and ideas
 
