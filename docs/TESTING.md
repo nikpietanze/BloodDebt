@@ -35,8 +35,8 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 | Start | A skull attacks you: the start message prints and the first emote plays at them right away. |
 | Repeat | Emotes keep coming every 0.25 seconds while they're attacking, never the same twice in a row. |
 | Nameplate | Target something else while the skull keeps attacking: emotes continue, aimed at their nameplate (enemy nameplates on). |
-| Retarget | The skull targets someone else: emotes stop within a fraction of a second. |
-| Stop hitting | The skull keeps you targeted but stops attacking: emotes stop after 5 seconds. |
+| Retarget | The skull targets someone else: emotes stop at once (within 0.05s). |
+| Stop | The skull keeps you targeted but stops attacking: emotes stop when their combat flag drops (a few seconds, WoW's own timer). Retargeting stops them at once. |
 | Death | You die: the death message prints with the emote count, and nothing plays while dead or as a ghost. |
 | Not a skull | An enemy 9 levels above you attacks: nothing. Set Levels above you to 5: now they get applauded. |
 | Same faction | A same-faction player 10+ levels above you in a duel or FFA zone: nothing. |

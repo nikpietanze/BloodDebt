@@ -4,10 +4,11 @@
 -- addons, so it can't say who hit you. Instead, while you're in combat,
 -- Skill Issue looks at every enemy it can see (target, soft target, focus,
 -- mouseover, nameplates, arena and party targets) for an opposite-faction
--- player who shows as a skull and has you targeted. Your own hits come from
--- UNIT_COMBAT on the player: an attacker counts while they target you and
--- something has swung at you within the grace period. They retarget, stop
--- hitting, leave combat, die, or you die, and the emotes stop.
+-- player who shows as a skull, has you targeted and is in combat. It's on
+-- or off: the scan runs every 0.05s, and the moment they retarget, leave
+-- combat or die, or you die, the emotes stop. To start, something has to
+-- have hit you (UNIT_COMBAT on the player) since you entered combat, so a
+-- skull who merely looks at you mid-fight doesn't set it off.
 --
 -- The emotes are built-in ones (/clap and friends), which both factions see.
 -- Some emotes animate your character and WoW refuses those while you move.
@@ -35,6 +36,7 @@ local playerGUID
 local session -- { id, name, level, unit, started, shown, sim, untilTime }
 local lastHit = -math.huge
 local hitsSeen = false -- UNIT_COMBAT has fired for you this session.
+local hitThisCombat = false -- Something has hit you since you entered combat.
 local nextEmote = 0
 local lastToken
 local pending -- { token, at, moving }
@@ -364,12 +366,12 @@ function ns.Tick()
 		-- being in combat stands in for being hit.
 		local hit
 		if hitsSeen then
-			hit = t - lastHit <= ns.db.grace
+			hit = hitThisCombat
 		else
 			hit = known(UnitAffectingCombat("player")) and true or false
 		end
 		local attacker = hit and ns.FindAttacker()
-		if not hit then lastScan = "nothing has hit you lately" end
+		if not hit then lastScan = "nothing has hit you this fight" end
 		if not attacker then
 			finish("%s stopped attacking you. They got %s.")
 			stopWatchingIfIdle()
@@ -407,6 +409,7 @@ local IGNORED_COMBAT = { HEAL = true, ENERGIZE = true }
 function ns.OnUnitCombat(unit, action)
 	if unit ~= "player" or isSecret(action) or IGNORED_COMBAT[action] then return end
 	hitsSeen = true
+	hitThisCombat = true
 	lastHit = now()
 	if ns.db.enabled then
 		watch()
@@ -415,6 +418,7 @@ function ns.OnUnitCombat(unit, action)
 end
 
 function ns.OnDeath()
+	hitThisCombat = false
 	if session and not session.sim then
 		finish("You died. %s got %s for their trouble.")
 	end
@@ -494,9 +498,8 @@ function ns.StatusLines()
 		("zone=%s allowed=%s chatLockdown=%s inCombat=%s moving=%s"):format(ns.ZoneType(),
 			tostring(ns.ZoneAllowed()), tostring(ns.InChatLockdown()),
 			tostring(known(UnitAffectingCombat("player")) and true or false), tostring(isMoving())),
-		("counts as a gank: opposite faction, %s levels above you, targeting you, hit you in the last %ds"):format(
-			skull, ns.db.grace),
-		("hits seen=%s last hit=%s"):format(tostring(hitsSeen),
+		("counts as a gank: opposite faction, %s levels above you, targeting you, in combat"):format(skull),
+		("hits seen=%s hit this fight=%s last hit=%s"):format(tostring(hitsSeen), tostring(hitThisCombat),
 			lastHit > -math.huge and ("%.1fs ago"):format(t - lastHit) or "never"),
 		"last scan: " .. lastScan,
 		"now: " .. (session and ((session.sim and "simulating on " or "applauding ") .. tostring(session.name)
@@ -533,6 +536,7 @@ ns.OnLogin(function()
 			if ns.db.enabled then watch() end
 		elseif event == "PLAYER_REGEN_ENABLED" then
 			-- Out of combat: nobody is attacking you any more.
+			hitThisCombat = false
 			if session and not session.sim then
 				finish("%s stopped attacking you. They got %s.")
 			end

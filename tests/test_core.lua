@@ -133,21 +133,37 @@ test("the interval slider goes down to 0.25s", function()
 	eq(found.format(2), "2s")
 end)
 
-test("stops when they stop hitting you", function()
+test("no timer: keeps going while they're on you, even between hits", function()
 	local W = fresh()
 	W.ns.db.interval = 2 -- slow, to count emotes
-	W.ns.db.grace = 5
 	ganked(W)
-	W.advance(4)
-	local during = #W.emotes
-	assert(during >= 2)
-	W.advance(10)
-	assert(#W.emotes <= during + 1, "at most one more before the grace ran out")
+	W.advance(30.1) -- no further hits, but still targeting you and in combat
+	eq(#W.emotes, 16, "t=0..30 every 2s")
+end)
+
+test("stops the instant they leave combat", function()
+	local W = fresh()
+	ganked(W)
+	W.advance(1)
+	W.units.target.combat = false
+	W.advance(0.05)
 	local count = #W.emotes
 	W.advance(10)
 	eq(#W.emotes, count, "stopped")
 	assert(printedMatch(W, "Gorgrom stopped attacking you"), "announced the end")
 	eq(W.ns.Session(), nil)
+end)
+
+test("doesn't start until something hits you this fight", function()
+	local W = fresh()
+	W.hit()
+	W.leaveCombat() -- that fight ended
+	W.units.target = skull()
+	W.enterCombat()
+	W.advance(2)
+	eq(#W.emotes, 0, "a skull targeting you in a new fight, no hit yet")
+	W.hit()
+	eq(#W.emotes, 1)
 end)
 
 test("stops right away when they target someone else", function()
@@ -156,6 +172,8 @@ test("stops right away when they target someone else", function()
 	ganked(W)
 	W.advance(0.5)
 	W.units.target.target = nil
+	W.advance(0.05)
+	eq(W.ns.Session(), nil, "over within one scan")
 	W.hit() -- someone else hits you
 	W.advance(10)
 	eq(#W.emotes, 1)
@@ -344,9 +362,13 @@ end)
 test("counts each ganker once per fight", function()
 	local W = fresh()
 	ganked(W)
-	W.advance(10) -- grace runs out
+	W.units.target.target = nil -- they look away
+	W.advance(10)
+	W.units.target.target = "player"
 	W.hit() -- back 10 seconds later: same fight
+	W.units.target.target = nil
 	W.advance(100)
+	W.units.target.target = "player"
 	W.hit() -- much later: a new fight
 	eq(W.ns.db.gankers.Gorgrom, 2)
 end)
