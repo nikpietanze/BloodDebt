@@ -453,19 +453,6 @@ test("/skill opens the options panel", function()
 	eq(W.openedCategory, "Skill Issue")
 end)
 
-test("/skill preview prints locally, no repeats", function()
-	local W = fresh()
-	W.slash("preview")
-	eq(#W.emotes, 0)
-	local line = W.printed[#W.printed]
-	assert(line:find("/question"), line)
-	local last
-	for cmd in line:gmatch("/(%a+)") do
-		assert(cmd ~= last, "repeat in preview")
-		last = cmd
-	end
-end)
-
 test("/skill test plays one emote at your target", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true, faction = "Alliance", level = 30 }

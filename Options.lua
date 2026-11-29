@@ -88,8 +88,6 @@ ns.OnLoad(function()
 
 	header("Try it")
 
-	button("Preview", "Preview", function() ns.Preview() end,
-		"Print the emotes a skull would get, in your chat window. Only you see it.")
 	button("One emote at your target", "Test", function() ns.Test() end,
 		"Play one real emote at your target. Everyone nearby sees it.")
 	button("Simulate a gank", "Simulate", function() ns.Simulate() end,

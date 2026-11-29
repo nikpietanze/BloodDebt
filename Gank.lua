@@ -487,22 +487,8 @@ function ns.OnDeath()
 end
 
 ----------------------------------------------------------------------
--- Preview, test and simulate
+-- Test and simulate
 ----------------------------------------------------------------------
-
-function ns.Preview()
-	local list, last = {}, lastToken
-	for i = 1, 8 do
-		local token = ns.Pick(last, false)
-		if not token then
-			ns.Print("Every emote is turned off, so a skull would get nothing.")
-			return
-		end
-		list[i] = ns.CommandFor(token)
-		last = token
-	end
-	ns.Print(("A skull attacking you would get, every %gs: %s ..."):format(ns.db.interval, table.concat(list, ", ")))
-end
 
 local function targetName()
 	return known(UnitExists("target")) and not known(UnitIsUnit("target", "player")) and known(UnitName("target"))

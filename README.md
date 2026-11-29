@@ -37,7 +37,7 @@ Everything is under **Esc → Options → AddOns → Skill Issue** (or type `/sk
 |---|---|
 | Applause | Applaud skulls who attack you (master switch), levels above you (10+ is the skull, the default), seconds between emotes (0.25 by default, up to 10), aim the emotes at the attacker, tell me when it starts and stops |
 | Emotes | `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity`, each on or off |
-| Try it | **Preview** (the emotes a skull would get, printed only for you), **Test** (one real emote at your target), **Simulate** (the real loop at your target for 8 seconds) |
+| Try it | **Test** (one real emote at your target), **Simulate** (the real loop at your target for 8 seconds) |
 | Hall of Lame | **Your gankers** and **Forget gankers** |
 
 It only runs in the open world: never in battlegrounds, arenas or dungeons. Options that depend on the master switch gray out while it's off, and the panel's **Defaults** button restores everything.
@@ -64,7 +64,6 @@ WoW Forever also locks chat for addons at certain times. During a lockdown the a
 |---|---|
 | `/skill` | Open the options (`/skillissue` works too) |
 | `/skill on` / `/skill off` | Turn it on or off |
-| `/skill preview` | Print the emotes a skull would get. Only you see it |
 | `/skill test` | Play one real emote at your target |
 | `/skill sim [seconds]` | Run the real thing at your target for 8 seconds (or 2 to 60), ignoring level, faction and where you are. Handy with a friend |
 | `/skill stop` | Stop whatever's running |

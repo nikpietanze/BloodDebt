@@ -50,7 +50,7 @@ jobs:
           WoW Forever **$version** is live. Skill Issue's TOC still says \`## Interface: $toc\`.
 
           - [ ] Check what changed in Blizzard's UI code: https://github.com/Gethe/wow-ui-source
-          - [ ] Log in with BugSack on, run \`/skill status\` and \`/skill preview\`, \`/skill sim\` on a target, open the options, get attacked by a skull with \`/skill debug\` on
+          - [ ] Log in with BugSack on, run \`/skill status\` and \`/skill sim\` on a target, open the options, get attacked by a skull with \`/skill debug\` on
           - [ ] Update \`## Interface\` in SkillIssue.toc to \`$live\`
           - [ ] Add a CHANGELOG entry, then tag a release
 

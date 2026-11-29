@@ -165,7 +165,6 @@ local commands = {
 	test = function() ns.Test() end,
 	sim = function(args) ns.Simulate(tonumber(args)) end,
 	stop = function() ns.Stop("Stopped.") end,
-	preview = function() ns.Preview() end,
 	stats = printStats,
 	status = printStatus,
 	debug = function()
@@ -186,6 +185,6 @@ SlashCmdList.SKILLISSUE = function(input)
 	elseif commands[command] then
 		commands[command](args)
 	else
-		ns.Print("Commands: /skill [options | on | off | test | sim [seconds] | stop | preview | stats | status | debug]")
+		ns.Print("Commands: /skill [options | on | off | test | sim [seconds] | stop | stats | status | debug]")
 	end
 end

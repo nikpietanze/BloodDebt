@@ -23,7 +23,6 @@ Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
 | Command | What it does |
 |---|---|
 | `/skill` | Settings |
-| `/skill preview` | The emotes a skull would get, only you see it |
 | `/skill sim` | The real thing at your target for 8 seconds |
 | `/skill stats` | Your Hall of Lame |
 | `/skill status` | Info for bug reports |

@@ -22,7 +22,6 @@ Skill Issue's logic is covered by the mocked-client tests in `tests/`, but detec
 | Check | Expected result |
 |---|---|
 | Tokens | `/skill test` on a target, five or more times, plays each of `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity` at them, never the same one twice in a row. |
-| Preview | `/skill preview` prints eight emotes with no repeats back to back, and nothing is sent. |
 | Simulate | `/skill sim` on a target plays an emote every 0.25 seconds for 8 seconds, then prints `Simulation over`. `/skill stop` ends it early. |
 | Moving | `/skill sim 20` and run around. Debug shows any emote that `didn't show while moving`; after two, it's skipped while moving, and the rest keep playing. Stop and everything plays again. `/skill status` lists what's skipped while moving. |
 | Aim off | With **Aim the emotes at the attacker** off, emotes play with no target. |
