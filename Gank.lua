@@ -1,8 +1,9 @@
--- Spotting a skull that's attacking you, and applauding them.
+-- Spotting a skull that's attacking you: applauding them while they're at
+-- it, and telling the ledger who it was if you die.
 --
 -- Forever's client is Midnight-derived: the combat log is restricted for
 -- addons, so it can't say who hit you. Instead, while you're in combat,
--- Skill Issue looks at every enemy it can see (target, soft target, focus,
+-- Blood Debt looks at every enemy it can see (target, soft target, focus,
 -- mouseover, nameplates and party targets) for an opposite-faction
 -- player who shows as a skull, has you targeted and is in combat. The scan
 -- runs every 0.05s: the moment they retarget, leave combat or die, or you
@@ -16,7 +17,7 @@
 --
 -- The emotes are built-in ones (/clap and friends), which both factions see.
 -- Some emotes animate your character and WoW refuses those while you move.
--- Skill Issue watches its own emotes show in chat; one that doesn't show
+-- Blood Debt watches its own emotes show in chat; one that doesn't show
 -- while you're moving is skipped while moving from then on.
 local _, ns = ...
 
@@ -31,27 +32,27 @@ local function known(value)
 	if isSecret(value) then return nil end
 	return value
 end
+ns.Known = known
 
 local function now()
 	return GetTime()
 end
 
 local playerGUID
-local session -- { id, name, level, unit, started, shown, sim, untilTime }
+local session -- { id, name, level, unit, info, started, shown, sim, untilTime }
 local lastHit = -math.huge -- Last UNIT_COMBAT on you.
 local lastActivity = -math.huge -- Last hit on you, or the attacker seen casting.
 local hitsSeen = false -- UNIT_COMBAT has fired for you this session.
 
 local LEAVE_ALONE = 1 -- Seconds without a hit or a cast before the applause pauses.
-local paused -- { id, name, shown }: the fight the applause paused on, until it resumes or ends.
+local paused -- { id, name, shown, info, at }: the fight that paused, until it resumes or ends.
+local KILL_WINDOW = 15 -- Seconds after a fight pauses that dying still counts as their kill.
 local STOPPED = "%s stopped attacking you. They got %s."
 local nextEmote = 0
 local lastToken
 local pending -- { token, at, moving }
 local moveFails = {} -- [token] = refusals while moving
 local lastScan = "not scanned yet"
-local lastFought = {} -- [id] = when their last session ended, so one fight counts once
-local REFIGHT = 60 -- Seconds apart two attacks by the same player count as two fights.
 local watcher
 
 ----------------------------------------------------------------------
@@ -117,6 +118,7 @@ local function targetsYou(unit)
 	end
 	return same == true
 end
+ns.TargetsYou = targetsYou
 
 local function inCombat(unit)
 	local value = UnitAffectingCombat(unit)
@@ -129,13 +131,27 @@ local function identity(unit)
 	local name = known(UnitName(unit))
 	return guid or name or unit, name
 end
+ns.Identity = identity
+
+-- What the ledger keeps about a player: { id, guid, name, realm, class, race, level }.
+-- level is -1 for a skull.
+function ns.UnitInfo(unit)
+	local id, name = identity(unit)
+	local _, realm = UnitName(unit)
+	local _, class = UnitClass(unit)
+	local race = UnitRace and UnitRace(unit)
+	return {
+		id = id, guid = known(UnitGUID(unit)), name = name, realm = known(realm),
+		class = known(class), race = known(race), level = known(UnitLevel(unit)),
+	}
+end
 
 local BASE_UNITS = {
 	"target", "softenemy", "focus", "mouseover",
 	"party1target", "party2target", "party3target", "party4target",
 }
 
-local function candidateUnits()
+function ns.CandidateUnits()
 	local units = {}
 	for _, unit in ipairs(BASE_UNITS) do units[#units + 1] = unit end
 	if C_NamePlate and C_NamePlate.GetNamePlates then
@@ -163,7 +179,7 @@ end
 -- The current attacker wins ties, so the emotes don't hop between two.
 function ns.FindAttacker()
 	local found, seen, notes = nil, {}, {}
-	for _, unit in ipairs(candidateUnits()) do
+	for _, unit in ipairs(ns.CandidateUnits()) do
 		local exists = known(UnitExists(unit))
 		if exists then
 			local id, name = identity(unit)
@@ -313,11 +329,10 @@ local function finish(message)
 	local done = session
 	session, pending = nil, nil
 	if not done then return end
-	if not done.sim then lastFought[done.id] = now() end
-	ns.Debug("Session over: " .. tostring(message))
+	ns.Debug("Fight over: " .. tostring(message))
 	if done.sim then
 		ns.Print(("Simulation over: %s."):format(plural(done.shown, "emote")))
-	elseif ns.db.announce and message then
+	elseif done.applauded and ns.db.announce and message then
 		ns.Print(message:format(done.name or "The skull", plural(done.shown, "emote")))
 	end
 end
@@ -327,8 +342,8 @@ end
 local function pause()
 	local done = session
 	session, pending = nil, nil
-	lastFought[done.id] = now()
-	paused = { id = done.id, name = done.name, shown = done.shown }
+	paused = { id = done.id, name = done.name, shown = done.shown, info = done.info, at = now(),
+		applauded = done.applauded }
 	ns.Debug(("%s left you alone; pausing until their next hit."):format(tostring(done.name)))
 end
 
@@ -336,7 +351,7 @@ end
 local function endPaused(message)
 	local done = paused
 	paused = nil
-	if done and ns.db.announce and message then
+	if done and done.applauded and ns.db.announce and message then
 		ns.Print(message:format(done.name or "The skull", plural(done.shown, "emote")))
 	end
 end
@@ -347,7 +362,8 @@ local function begin(attacker)
 	paused = nil
 	session = {
 		id = attacker.id, name = attacker.name, level = attacker.level, unit = attacker.unit,
-		started = now(), shown = resumed and resumed.shown or 0,
+		info = ns.UnitInfo(attacker.unit), started = now(), shown = resumed and resumed.shown or 0,
+		applauded = resumed and resumed.applauded,
 	}
 	nextEmote = now()
 	local name = attacker.name or "A skull"
@@ -355,13 +371,16 @@ local function begin(attacker)
 		ns.Debug(("%s is back at it; resuming."):format(name))
 		return
 	end
-	local fought = lastFought[attacker.id]
-	if attacker.name and not (fought and now() - fought < REFIGHT) then
-		ns.db.gankers[attacker.name] = (ns.db.gankers[attacker.name] or 0) + 1
-	end
 	ns.Debug(("Skull attacking you: %s via %s."):format(name, attacker.unit))
+	if ns.OnAttacked then ns.OnAttacked(session.info) end
+end
+
+-- The first emote of a fight announces it.
+local function announce()
+	if session.applauded or session.sim then return end
+	session.applauded = true
 	if ns.db.announce then
-		ns.Print(("|cffff8080%s|r is a skull to you and is attacking you. Applause commencing."):format(name))
+		ns.Print(("%s is a skull to you and is attacking you. Applause commencing."):format(session.name or "A skull"))
 	end
 end
 
@@ -394,6 +413,7 @@ end
 function ns.Tick()
 	local t = now()
 	checkPending()
+	if ns.LedgerTick and ns.db.enabled then ns.LedgerTick(t) end
 
 	if session and session.sim then
 		if t >= session.untilTime or not known(UnitExists(session.unit)) then
@@ -404,11 +424,11 @@ function ns.Tick()
 	else
 		local reason
 		if not ns.db.enabled then
-			reason = "%s is off the hook. You turned Skill Issue off."
+			reason = "%s is off the hook. You turned Blood Debt off."
 		elseif known(UnitIsDeadOrGhost("player")) then
 			reason = "You died. %s got %s for their trouble."
 		elseif not ns.ZoneAllowed() then
-			reason = "%s is safe here: Skill Issue is for world PvP only."
+			reason = "%s is safe here: Blood Debt is for world PvP only."
 		end
 		if reason then
 			finish(reason)
@@ -442,6 +462,9 @@ function ns.Tick()
 		end
 		if not session then begin(attacker) end
 		session.unit = attacker.unit
+		local level = known(UnitLevel(attacker.unit))
+		if level then session.info.level = level end
+		if not ns.db.applause then return end
 	end
 
 	if t < nextEmote or pending then return end
@@ -450,6 +473,7 @@ function ns.Tick()
 		nextEmote = t + 1
 		return
 	end
+	announce()
 	emoteAt(session.unit)
 	-- Keep the beat: a tick that runs a little late doesn't push the rest back.
 	if nextEmote > t - TICK * 2 then
@@ -477,12 +501,21 @@ function ns.OnUnitCombat(unit, action)
 	end
 end
 
+-- Who killed you: the skull you were fighting, or one who paused a moment
+-- ago (a DoT, or a last hit before they turned away). nil if nobody.
+local function killer()
+	if session and not session.sim then return session.info end
+	if paused and now() - paused.at <= KILL_WINDOW then return paused.info end
+end
+
 function ns.OnDeath()
 	lastActivity = -math.huge
+	local info = ns.db.enabled and ns.ZoneAllowed() and killer()
 	if session and not session.sim then
 		finish("You died. %s got %s for their trouble.")
 	end
 	endPaused("You died. %s got %s for their trouble.")
+	if info and ns.RecordKill then ns.RecordKill(info) end
 	stopWatchingIfIdle()
 end
 
@@ -524,7 +557,7 @@ function ns.Simulate(seconds)
 		sim = true, untilTime = now() + seconds,
 	}
 	nextEmote = now()
-	ns.Print(("Simulating: %s ganks you for %ds. /skill stop to end it."):format(name, seconds))
+	ns.Print(("Simulating: %s ganks you for %ds. /debt stop to end it."):format(name, seconds))
 	watch()
 	ns.Tick()
 end

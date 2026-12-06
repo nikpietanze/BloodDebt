@@ -1,10 +1,12 @@
--- Skill Issue: when a skull-level enemy player attacks you, applaud them.
+-- Blood Debt: remember the skulls who gank and camp you, on every character,
+-- and know them when you meet them again. Applaud them while they're at it.
 
 local ADDON_NAME, ns = ...
 
-ns.COLOR = "ff4f4f"
+ns.NAME = "Blood Debt"
+ns.COLOR = "ff2020" -- Everything Blood Debt says is red.
 
--- The emotes Skill Issue plays, in options order. key is the saved setting,
+-- The emotes Blood Debt plays, in options order. key is the saved setting,
 -- token is what C_ChatInfo.PerformEmote takes (/question's token is TALKQ).
 ns.EMOTES = {
 	{ key = "clap", token = "CLAP", command = "/clap", tooltip = "Clap excitedly for them." },
@@ -16,20 +18,29 @@ ns.EMOTES = {
 	{ key = "pity", token = "PITY", command = "/pity", tooltip = "Look down upon them with pity." },
 }
 
-local DB_VERSION = 2
+local DB_VERSION = 1
 ns.DEFAULTS = {
-	enabled = true,
+	enabled = true, -- Master switch.
 	levelGap = 10, -- Levels above you before someone counts. 10 is the skull.
+	-- The ledger and seeing them again
+	alerts = true, -- Print their record when someone on the ledger shows up.
+	flash = true, -- Also flash the headline mid-screen, raid-warning style.
+	sound = true, -- And play the raid warning sound.
+	nameplates = true, -- Mark them over their heads.
+	targetFrame = true, -- Mark them on the target frame.
+	tooltip = true, -- Their record in the unit tooltip.
+	-- Applause while they're at it
+	applause = true,
 	interval = 0.25, -- Seconds between emotes. The point is to spam.
 	aim = true, -- Aim each emote at the attacker.
-	announce = true, -- Print a line in your chat window when it starts and stops.
-	-- Emotes
+	announce = true, -- Print a line when the applause starts and stops.
 	clap = true,
 	congratulate = true,
 	question = true,
 	golfclap = true,
 	pity = true,
-	gankers = {}, -- Fights by attacker name.
+	-- Account-wide: every character's debts, by ganker.
+	ledger = {},
 	debug = false,
 }
 
@@ -37,13 +48,18 @@ local loadCallbacks, loginCallbacks = {}, {}
 function ns.OnLoad(fn) loadCallbacks[#loadCallbacks + 1] = fn end
 function ns.OnLogin(fn) loginCallbacks[#loginCallbacks + 1] = fn end
 
+function ns.Red(text)
+	return "|cff" .. ns.COLOR .. tostring(text) .. "|r"
+end
+
+-- A red chat line, prefixed with the addon name.
 function ns.Print(message)
-	print("|cff" .. ns.COLOR .. "Skill Issue|r " .. tostring(message))
+	print("|cff" .. ns.COLOR .. ns.NAME .. ":|r " .. ns.Red(message))
 end
 
 function ns.Debug(message)
 	if ns.db and ns.db.debug then
-		ns.Print("|cff888888" .. tostring(message) .. "|r")
+		print("|cff" .. ns.COLOR .. ns.NAME .. ":|r |cff888888" .. tostring(message) .. "|r")
 	end
 end
 
@@ -65,13 +81,6 @@ local function copy(value)
 end
 
 function ns.Migrate(db)
-	-- Version 1's default was 2 seconds between emotes; move people still on
-	-- it to the new spammy default.
-	if (db.version or 0) < 2 and db.interval == 2 then db.interval = nil end
-	-- The grace period is gone: an attack is on or off, and stops at once.
-	db.grace = nil
-	-- World PvP only now: the zone toggles are gone.
-	db.world, db.battlegrounds, db.arenas = nil, nil, nil
 	for key, value in pairs(ns.DEFAULTS) do
 		if db[key] == nil or type(db[key]) ~= type(value) then
 			db[key] = copy(value)
@@ -88,8 +97,8 @@ frame:SetScript("OnEvent", function(self, event, name)
 	if event == "ADDON_LOADED" then
 		if name ~= ADDON_NAME then return end
 		self:UnregisterEvent("ADDON_LOADED")
-		SkillIssueDB = ns.Migrate(SkillIssueDB or {})
-		ns.db = SkillIssueDB
+		BloodDebtDB = ns.Migrate(BloodDebtDB or {})
+		ns.db = BloodDebtDB
 		for _, fn in ipairs(loadCallbacks) do fn() end
 	elseif event == "PLAYER_LOGIN" then
 		self:UnregisterEvent("PLAYER_LOGIN")
@@ -108,32 +117,17 @@ local function printStatus()
 	for _, e in ipairs(ns.EMOTES) do
 		if d[e.key] then emotes[#emotes + 1] = e.command end
 	end
-	print(("  %s | gap=%d interval=%gs aim=%s announce=%s"):format(
-		onOff(d.enabled), d.levelGap, d.interval, onOff(d.aim), onOff(d.announce)))
-	print("  emotes: " .. (#emotes > 0 and table.concat(emotes, " ") or "none"))
+	print(("  %s | gap=%d alerts=%s flash=%s sound=%s nameplates=%s targetFrame=%s tooltip=%s"):format(
+		onOff(d.enabled), d.levelGap, onOff(d.alerts), onOff(d.flash), onOff(d.sound), onOff(d.nameplates),
+		onOff(d.targetFrame), onOff(d.tooltip)))
+	print(("  applause=%s interval=%gs aim=%s announce=%s emotes: %s"):format(onOff(d.applause), d.interval,
+		onOff(d.aim), onOff(d.announce), #emotes > 0 and table.concat(emotes, " ") or "none"))
 	for _, line in ipairs(ns.StatusLines()) do print("  " .. line) end
+	for _, line in ipairs(ns.LedgerStatusLines()) do print("  " .. line) end
 end
-
-local function printStats()
-	local list = {}
-	for name, count in pairs(ns.db.gankers) do list[#list + 1] = { name, count } end
-	if #list == 0 then
-		ns.Print("No skulls have attacked this character yet. Give it time.")
-		return
-	end
-	table.sort(list, function(a, b)
-		if a[2] ~= b[2] then return a[2] > b[2] end
-		return a[1] < b[1]
-	end)
-	ns.Print(("Hall of Lame (%d players who couldn't find someone their own level):"):format(#list))
-	for i = 1, math.min(10, #list) do
-		print(("  %d. %s - %d"):format(i, list[i][1], list[i][2]))
-	end
-end
-ns.PrintStats = printStats
 
 -- Addon compartment (the addons button by the minimap).
-function SkillIssue_OnCompartmentClick(_, mouseButton)
+function BloodDebt_OnCompartmentClick(_, mouseButton)
 	if mouseButton == "RightButton" then
 		ns.SetEnabled(not ns.db.enabled)
 	else
@@ -141,43 +135,50 @@ function SkillIssue_OnCompartmentClick(_, mouseButton)
 	end
 end
 
-function SkillIssue_OnCompartmentEnter(_, button)
+function BloodDebt_OnCompartmentEnter(_, button)
 	GameTooltip:SetOwner(button, "ANCHOR_LEFT")
-	GameTooltip:SetText("Skill Issue")
+	GameTooltip:SetText(ns.NAME)
+	GameTooltip:AddLine(("%d on your ledger, %d open bounties"):format(ns.LedgerCount()), 1, 0.13, 0.13)
 	GameTooltip:AddDoubleLine("Left-click", "Options", 1, 0.82, 0, 1, 1, 1)
 	GameTooltip:AddDoubleLine("Right-click", ns.db.enabled and "Turn off" or "Turn on", 1, 0.82, 0, 1, 1, 1)
 	GameTooltip:Show()
 end
 
-function SkillIssue_OnCompartmentLeave()
+function BloodDebt_OnCompartmentLeave()
 	GameTooltip:Hide()
 end
 
 function ns.SetEnabled(value)
 	if ns.SetOption then ns.SetOption("enabled", value) else ns.db.enabled = value end
 	if not value and ns.Stop then ns.Stop() end
-	ns.Print(value and "On. Skulls will be applauded." or "Off.")
+	if ns.RefreshMarks then ns.RefreshMarks() end
+	ns.Print(value and "On. Your ledger is open." or "Off. Nothing is tracked or marked until you turn it back on.")
 end
+
+local USAGE = "Commands: /debt [options | list | show <name> | avenged <name> | forgive <name> | test | sim [seconds] | stop | on | off | status | debug]"
 
 local commands = {
 	on = function() ns.SetEnabled(true) end,
 	off = function() ns.SetEnabled(false) end,
+	list = function() ns.PrintLedger() end,
+	show = function(args) ns.ShowCommand(args) end,
+	avenged = function(args) ns.AvengedCommand(args) end,
+	forgive = function(args) ns.ForgiveCommand(args) end,
 	test = function() ns.Test() end,
 	sim = function(args) ns.Simulate(tonumber(args)) end,
 	stop = function() ns.Stop("Stopped.") end,
-	stats = printStats,
 	status = printStatus,
 	debug = function()
 		ns.db.debug = not ns.db.debug
-		ns.Print("Debug " .. (ns.db.debug and "on: attacks and emotes will be printed." or "off."))
+		ns.Print("Debug " .. (ns.db.debug and "on: attacks, kills and emotes will be printed." or "off."))
 	end,
 }
 
 ns.Commands = commands
 
-SLASH_SKILLISSUE1 = "/skillissue"
-SLASH_SKILLISSUE2 = "/skill"
-SlashCmdList.SKILLISSUE = function(input)
+SLASH_BLOODDEBT1 = "/blooddebt"
+SLASH_BLOODDEBT2 = "/debt"
+SlashCmdList.BLOODDEBT = function(input)
 	local command, args = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
 	command = command:lower()
 	if command == "" or command == "options" or command == "config" then
@@ -185,6 +186,6 @@ SlashCmdList.SKILLISSUE = function(input)
 	elseif commands[command] then
 		commands[command](args)
 	else
-		ns.Print("Commands: /skill [options | on | off | test | sim [seconds] | stop | stats | status | debug]")
+		ns.Print(USAGE)
 	end
 end

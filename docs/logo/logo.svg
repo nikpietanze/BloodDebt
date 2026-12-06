@@ -29,9 +29,10 @@
       <stop offset="0.35" stop-color="#b3161c"/>
       <stop offset="1" stop-color="#1a0607"/>
     </radialGradient>
-    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f3c79c"/>
-      <stop offset="1" stop-color="#c98d5e"/>
+    <linearGradient id="blood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3b30"/>
+      <stop offset="0.5" stop-color="#b3161c"/>
+      <stop offset="1" stop-color="#5a0609"/>
     </linearGradient>
     <clipPath id="inner">
       <rect x="32" y="32" width="448" height="448" rx="52"/>
@@ -48,7 +49,7 @@
   </g>
 
   <!-- skull -->
-  <g transform="translate(256 178) scale(0.92)">
+  <g transform="translate(256 196) scale(0.98)">
     <!-- cranium and cheekbones -->
     <path d="M-112 -6 C-112 -86 -62 -132 0 -132 C62 -132 112 -86 112 -6 C112 30 100 52 84 64 L78 92 L-78 92 L-84 64 C-100 52 -112 30 -112 -6 Z"
       fill="url(#bone)" stroke="#1b0f0a" stroke-width="9" stroke-linejoin="round"/>
@@ -61,6 +62,8 @@
     <path d="M80 0 C80 -30 58 -44 36 -40 C16 -36 10 -18 14 0 C18 22 38 30 56 28 C72 26 80 16 80 0 Z" fill="url(#eye)" stroke="#1b0f0a" stroke-width="6"/>
     <circle cx="-44" cy="-2" r="6" fill="#ffd9a8"/>
     <circle cx="44" cy="-2" r="6" fill="#ffd9a8"/>
+    <!-- blood from the eye -->
+    <path d="M-58 26 C-60 44 -54 52 -56 70 C-57 80 -48 82 -47 72 C-46 58 -50 46 -44 28 Z" fill="#b3161c" stroke="#1b0f0a" stroke-width="4" stroke-linejoin="round"/>
     <!-- nose -->
     <path d="M0 26 L-14 52 C-8 56 8 56 14 52 Z" fill="#2a1410" stroke="#1b0f0a" stroke-width="4" stroke-linejoin="round"/>
     <!-- teeth -->
@@ -73,38 +76,29 @@
     </g>
   </g>
 
-  <!-- clap burst -->
-  <g stroke="#ffd25e" stroke-width="8" stroke-linecap="round">
-    <path d="M256 308 L256 288"/>
-    <path d="M226 316 L212 300"/>
-    <path d="M286 316 L300 300"/>
-    <path d="M206 338 L186 332"/>
-    <path d="M306 338 L326 332"/>
+
+  <!-- blood dripping off the jaw -->
+  <g fill="url(#blood)" stroke="#1b0f0a" stroke-width="5" stroke-linejoin="round">
+    <path d="M206 290 C206 312 200 322 202 338 C204 352 218 352 219 338 C220 322 216 310 218 290 Z"/>
+    <path d="M296 290 C296 304 292 312 294 322 C296 332 307 332 308 322 C309 310 306 302 308 290 Z"/>
   </g>
 
-  <!-- hands, palm to palm -->
-  <g transform="translate(216 440) rotate(14)">
-    <path d="M-30 0 L-34 -58 C-36 -88 -26 -106 -6 -106 C14 -106 24 -92 22 -66 L18 0 Z"
-      fill="url(#skin)" stroke="#2a160c" stroke-width="7" stroke-linejoin="round"/>
-    <g stroke="#9a5f36" stroke-width="4" stroke-linecap="round" fill="none">
-      <path d="M-19 -94 L-20 -62"/>
-      <path d="M-5 -100 L-6 -62"/>
-      <path d="M9 -96 L8 -62"/>
-    </g>
-    <path d="M-30 -36 C-46 -44 -52 -62 -44 -70 C-36 -76 -28 -64 -26 -54" fill="url(#skin)" stroke="#2a160c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M-38 0 L26 0 L28 40 L-40 40 Z" fill="#6a2a2a" stroke="#2a160c" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M-36 12 L26 12" stroke="#d4af37" stroke-width="4"/>
-  </g>
-  <g transform="translate(296 440) scale(-1 1) rotate(14)">
-    <path d="M-30 0 L-34 -58 C-36 -88 -26 -106 -6 -106 C14 -106 24 -92 22 -66 L18 0 Z"
-      fill="url(#skin)" stroke="#2a160c" stroke-width="7" stroke-linejoin="round"/>
-    <g stroke="#9a5f36" stroke-width="4" stroke-linecap="round" fill="none">
-      <path d="M-19 -94 L-20 -62"/>
-      <path d="M-5 -100 L-6 -62"/>
-      <path d="M9 -96 L8 -62"/>
-    </g>
-    <path d="M-30 -36 C-46 -44 -52 -62 -44 -70 C-36 -76 -28 -64 -26 -54" fill="url(#skin)" stroke="#2a160c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M-38 0 L26 0 L28 40 L-40 40 Z" fill="#6a2a2a" stroke="#2a160c" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M-36 12 L26 12" stroke="#d4af37" stroke-width="4"/>
+  <!-- the debt: a drop of blood -->
+  <path d="M256 330 C256 330 206 392 206 420 C206 448 228 466 256 466 C284 466 306 448 306 420 C306 392 256 330 256 330 Z"
+    fill="url(#blood)" stroke="#1b0f0a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M232 410 C230 426 236 440 250 446" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- tally of kills, scratched in bone -->
+  <g stroke="#e8dcbc" stroke-width="10" stroke-linecap="round">
+    <path d="M84 372 L84 446"/>
+    <path d="M108 372 L108 446"/>
+    <path d="M132 372 L132 446"/>
+    <path d="M156 372 L156 446"/>
+    <path d="M68 432 L172 386"/>
+    <path d="M356 372 L356 446"/>
+    <path d="M380 372 L380 446"/>
+    <path d="M404 372 L404 446"/>
+    <path d="M428 372 L428 446"/>
+    <path d="M340 432 L444 386"/>
   </g>
 </svg>

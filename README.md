@@ -1,85 +1,124 @@
 <p align="center">
-  <img src="docs/logo/logo.png" alt="Skill Issue logo" width="160">
+  <img src="docs/logo/logo.png" alt="Blood Debt logo" width="160">
 </p>
 
-<h1 align="center">Skill Issue</h1>
+<h1 align="center">Blood Debt</h1>
 
 <p align="center">
-  A small World of Warcraft: Forever addon for the receiving end of a world PvP gank. When an enemy player who shows as a skull to you starts attacking you, your character gives them the applause they deserve: <code>/clap</code>, <code>/congratulate</code>, <code>/question</code>, <code>/golfclap</code> and <code>/pity</code>, never the same one twice in a row, until they stop or you die.
+  A World of Warcraft: Forever addon for everyone who's been ganked and camped by someone twenty levels above them. Blood Debt remembers every skull who kills one of your characters, ranks them by how badly they camped you, and puts a bounty on the worst. Every character on your account shares the ledger, so when your 60 runs into the rogue who camped your 23 in Hillsbrad, you know exactly what they're owed.
 </p>
 
 <p align="center">
-  <a href="https://github.com/nikpietanze/SkillIssue/releases/latest"><img src="https://img.shields.io/github/v/release/nikpietanze/SkillIssue?color=ff4f4f" alt="Latest release"></a>
-  <a href="https://github.com/nikpietanze/SkillIssue/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/nikpietanze/SkillIssue/tests.yml?label=tests" alt="Tests"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/nikpietanze/SkillIssue?color=b48352" alt="MIT license"></a>
+  <a href="https://github.com/nikpietanze/BloodDebt/releases/latest"><img src="https://img.shields.io/github/v/release/nikpietanze/BloodDebt?color=c41e1e" alt="Latest release"></a>
+  <a href="https://github.com/nikpietanze/BloodDebt/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/nikpietanze/BloodDebt/tests.yml?label=tests" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/nikpietanze/BloodDebt?color=b48352" alt="MIT license"></a>
 </p>
 
+When they show up again, in red:
+
 ```
-Aldric claps excitedly for Gorgrom.
-Aldric looks down upon Gorgrom with pity.
-Aldric congratulates Gorgrom on a job well done.
-Aldric questions Gorgrom.
-Aldric claps half-heartedly for Gorgrom, clearly unimpressed.
+Blood Debt: Gorgrom — Camper. Bounty open.
+  Camped Aldric (level 23) on Sat, Dec 6 in Hillsbrad Foothills: killed you 6 times in 18 minutes.
+  6 kills in all, on 1 character: Aldric.
+  Level 58 vs your 60. Fair fight.
 ```
 
-- **Only for skulls.** It kicks in when an opposite-faction player 10 or more levels above you (the skull on their portrait) attacks you. Same-level fights are fair, so they get nothing. You can lower the gap if you like.
-- **As long as it lasts.** An emote every quarter second while they're on you: spam, not a slow clap. It stops the moment they switch targets or die, or when you die, and pauses a second after they stop hitting you, so you don't taunt them into finishing the job.
-- **Never the same one twice in a row.** A random pick from the emotes you have on, skipping whichever one just played.
-- **They see it.** Built-in emotes cross factions, so your ganker reads every clap aimed at them.
-- **Emote only.** No `/say`, no `/yell`, no whispers, nothing but built-in emotes.
-- **Hall of Lame.** Keeps count of the skulls who've ganked you, by name, so you know exactly who needs to find someone their own level.
+## Ranks
+
+A kill is a skull (an opposite-faction player 10 or more levels above you) killing one of your characters in the open world. From the kills, every ganker gets a rank:
+
+| Rank | What it takes |
+|---|---|
+| **Ganker** | Killed one of your characters. |
+| **Camper** | Killed the same character 3 times, each within 10 minutes of the last. That's a camp, and it opens a bounty. |
+| **Griefer** | Killed your characters 7 or more times within 24 hours. |
+| **Nemesis** | Camped your characters on 3 different days. |
+
+The thresholds come from what players on the WoW Forever and Classic forums describe and propose:
+- Anti-camping proposals count **2–3 deaths in 10 minutes** to the same player as a kill loop.
+- The Outlaw proposal flags a ganker **on the third kill** of a lowbie.
+- A WoW Forever bounty-hunting guild's own rules stop at **three resurrection kills in a row** and **seven kills on one target per 24 hours**. Past that, even the gankers call it too far.
+- Players describe being camped for hours, and ganked by the same rogue for months. That's the Nemesis.
+
+A camp is counted as one camp however long it goes on, as long as each kill comes within 10 minutes of the last, so the record can say "6 times in 52 minutes."
+
+## Bounties and revenge
+
+Campers, Griefers and Nemeses carry an open bounty until one of your characters gets revenge. Revenge means they die while you're fighting them: your target, or targeting you. Blood Debt flashes **Blood debt paid** and records who avenged it and when. If they kill one of your characters again, the bounty reopens.
+
+## Seeing them again
+
+When someone on your ledger shows up on your nameplates or target, or attacks you:
+
+- **Their record prints in chat, in red.** It shows:
+  - their rank and whether a bounty is open
+  - each camp: the day, which character and what level you were, the zone, and how many kills over how long
+  - how many kills on how many characters
+  - their level now against yours: "Fair fight," "Collect," or "Still a skull to you. Not yet."
+- **The headline flashes mid-screen** with the raid warning sound, for Campers and worse. WoW's chat can't do bold, so the mid-screen warning is how it stands out.
+- **A skull icon and their rank float over their head.** It's paler for Gankers and deeper red for Nemeses. Turn on enemy nameplates with **Ctrl+V**.
+- **The same icon sits on the target frame**, and **their record is in the tooltip**.
+
+Each ganker is announced at most once every 10 minutes.
+
+## Applause
+
+While a skull is attacking you, your character plays `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity` at them, every quarter second, never the same one twice in a row. It pauses a second after they stop hitting you, so you don't taunt someone who's decided to leave you alone. Their next hit picks it up again. You can turn the applause off and keep the ledger.
 
 ## Settings
 
-Everything is under **Esc → Options → AddOns → Skill Issue** (or type `/skill`, or click Skill Issue in the minimap's addons menu):
+Everything is under **Esc → Options → AddOns → Blood Debt**. Type `/debt` or click Blood Debt in the minimap's addons menu to get there.
 
 | Section | Settings |
 |---|---|
-| Applause | Applaud skulls who attack you (master switch), levels above you (10+ is the skull, the default), seconds between emotes (0.25 by default, up to 10), aim the emotes at the attacker, tell me when it starts and stops |
+| Blood Debt | Keep a ledger (master switch), levels above you (10+ is the skull, the default) |
+| When they show up again | Record in chat, flash mid-screen, raid warning sound, mark over their heads, mark on the target frame, tooltip |
+| Applause | On or off, seconds between emotes (0.25 to 10), aim at the attacker, start and stop messages |
 | Emotes | `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity`, each on or off |
-| Try it | **Test** (one real emote at your target), **Simulate** (the real loop at your target for 8 seconds) |
-| Hall of Lame | **Your gankers** and **Forget gankers** |
+| Try it | **Test** (one emote at your target), **Simulate** (the applause at your target for 8 seconds) |
+| Hall of Lame | **Your ledger** and **Forget everyone** (click twice) |
 
-It only runs in the open world: never in battlegrounds, arenas or dungeons. Options that depend on the master switch gray out while it's off, and the panel's **Defaults** button restores everything.
-
-## How it works
-
-WoW Forever's client restricts the combat log for addons, so Skill Issue can't read who hit you directly. Instead, while you're in combat, it looks at every enemy it can see (your target, soft target, focus, mouseover, nameplates and your party's targets) for a player who:
-
-1. is on the other faction,
-2. shows as a skull to you (`UnitLevel` returns -1 for hostile players 10 or more levels above you; with a smaller gap set, their level is compared with yours),
-3. has you targeted and is in combat.
-
-They also have to be attacking you: something hitting you (hit, miss, dodge, parry, absorb) or them casting. One second without either and the applause pauses. The point is to mock a skull while they're ganking you, not to taunt one who's decided to leave you alone into coming back and finishing the job. Their next hit picks it up again, without new chat messages: one fight gets one start and one end message. Switching targets, leaving combat, dying, or you dying ends it at once (the check runs 20 times a second).
-
-Turn on enemy nameplates (default key: **Ctrl+V**) for the best detection. A skull who's attacking you is usually your target or soft target anyway, but a nameplate means Skill Issue sees them even when you're targeting something else.
-
-Some emotes animate your character, and WoW refuses those while you're moving. Skill Issue watches for its own emotes in chat. If one doesn't show while you're running, it tries a different one straight away, and after two refusals that emote sits out while you're moving. Standing still, everything plays.
-
-WoW Forever also locks chat for addons at certain times. During a lockdown the applause holds, and it picks up again when the lockdown lifts if they're still at it. Skill Issue never makes protected calls and never sends anything but built-in emotes.
+It only runs in the open world. It never runs in battlegrounds, arenas or dungeons. Settings and the ledger are shared by every character on your account.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/skill` | Open the options (`/skillissue` works too) |
-| `/skill on` / `/skill off` | Turn it on or off |
-| `/skill test` | Play one real emote at your target |
-| `/skill sim [seconds]` | Run the real thing at your target for 8 seconds (or 2 to 60), ignoring level, faction and where you are. Handy with a friend |
-| `/skill stop` | Stop whatever's running |
-| `/skill stats` | Your ten most frequent gankers on this character |
-| `/skill status` | Print client, settings, detection and lockdown details for bug reports |
-| `/skill debug` | Print every attack and emote Skill Issue sees, to check detection |
+| `/debt` | Open the options (`/blooddebt` works too) |
+| `/debt list` | Everyone on your ledger, open bounties first |
+| `/debt show <name>` | One player's full record |
+| `/debt avenged <name>` | Close a bounty by hand, when you got them and Blood Debt didn't see it |
+| `/debt forgive <name>` | Take someone off your ledger |
+| `/debt on` / `/debt off` | Turn it all on or off |
+| `/debt test` | Play one emote at your target |
+| `/debt sim [seconds]` | Run the applause at your target for 8 seconds (or 2 to 60). Nothing goes on the ledger |
+| `/debt stop` | Stop whatever's running |
+| `/debt status` | Client, settings, detection and ledger details for bug reports |
+| `/debt debug` | Print every attack, kill and emote Blood Debt sees |
+
+## How it works
+
+WoW Forever's client restricts the combat log for addons, so Blood Debt can't read who hit or killed you directly. While you're in combat, it checks every enemy it can see (your target, soft target, focus, mouseover, nameplates and your party's targets) for a player who:
+
+1. is on the other faction,
+2. shows as a skull to you (`UnitLevel` returns -1 for hostile players 10 or more levels above you; with a smaller gap set, their level is compared with yours),
+3. has you targeted, is in combat, and is hitting you or casting.
+
+If you die while one is on you, or within 15 seconds of them stopping, that's their kill. Deaths to someone Blood Debt never saw (no nameplate, not targeted) aren't counted, and a skull standing next to the mob that actually killed you gets the blame. Enemy nameplates on makes detection much better.
+
+Revenge works the same way in reverse. A ledger player who dies within 10 seconds of you fighting them (your target, or targeting you) counts as avenged. If you got them some other way, `/debt avenged <name>` closes it.
+
+WoW Forever also locks chat for addons at certain times. The applause holds during a lockdown. The ledger, marks and alerts aren't affected. Blood Debt never makes protected calls and never sends anything to other players but built-in emotes.
 
 ## Install
 
 Download the latest release and extract it into your AddOns folder:
 
 ```
-World of Warcraft/_forever_/Interface/AddOns/SkillIssue/SkillIssue.toc
+World of Warcraft/_forever_/Interface/AddOns/BloodDebt/BloodDebt.toc
 ```
 
-You can also clone this repo into that folder as `SkillIssue`. Target client: WoW Forever, Interface `16001`.
+You can also clone this repo into that folder as `BloodDebt`. Target client: WoW Forever, Interface `16001`.
 
 ## Tests
 
@@ -89,11 +128,15 @@ The logic runs against a mocked client outside the game:
 lua5.1 tests/test_core.lua .
 ```
 
-The suite covers skull and faction checks, targeting, pausing a second after they leave you alone and resuming on their next hit, death, chat lockdown, the no-repeat rule, emotes refused while moving, world-only, the Hall of Lame, slash commands and the options panel. [docs/TESTING.md](docs/TESTING.md) is the in-game checklist.
+The suite covers:
+- **Ledger:** kill attribution, camps, every rank threshold, the record's wording, account-wide records, sighting alerts and their cooldown, nameplate and target marks, tooltips, revenge and reopened bounties, and the slash commands.
+- **Applause:** the skull and faction checks, pausing and resuming, the no-repeat rule, emotes refused while moving, chat lockdown and world-only.
+
+[docs/TESTING.md](docs/TESTING.md) is the in-game checklist.
 
 ## Bugs and ideas
 
-Open an [issue](https://github.com/nikpietanze/SkillIssue/issues). For bugs, include the output of `/skill status` (run it while it's happening if you can) and any Lua error text (BugSack makes this easy). Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Open an [issue](https://github.com/nikpietanze/BloodDebt/issues). For bugs, include the output of `/debt status` and any Lua error text (BugSack makes this easy). Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

@@ -53,7 +53,7 @@ local function tokens(W)
 	return out
 end
 
-print("Skill Issue tests")
+print("Blood Debt tests")
 
 test("a skull hitting you gets an emote right away, aimed at them", function()
 	local W = fresh()
@@ -111,15 +111,6 @@ test("spams at the default 0.25s, four emotes a second", function()
 	for i = 2, #W.emotes do assert(W.emotes[i][1] ~= W.emotes[i - 1][1], "back to back at " .. i) end
 end)
 
-test("people on the old 2s default move to 0.25s; other picks stay", function()
-	local W = fresh({ version = 1, interval = 2 })
-	eq(W.ns.db.interval, 0.25)
-	local W2 = fresh({ version = 1, interval = 3 })
-	eq(W2.ns.db.interval, 3)
-	local W3 = fresh({ version = 2, interval = 2 })
-	eq(W3.ns.db.interval, 2, "a deliberate 2s after the change stays")
-end)
-
 test("the interval slider goes down to 0.25s", function()
 	local W = fresh()
 	local found
@@ -164,7 +155,6 @@ test("picks up again on their next hit, quietly, as the same fight", function()
 	end
 	eq(starts, 1, "one start message")
 	eq(stops, 0, "no stop message for a pause")
-	eq(W.ns.db.gankers.Gorgrom, 1, "one fight")
 	W.leaveCombat()
 	local line = printedMatch(W, "Gorgrom stopped attacking you%. They got (%d+) emotes")
 	assert(line, "one end message when the fight's over")
@@ -398,9 +388,7 @@ test("world PvP only", function()
 		W.advance(1)
 		eq(#W.emotes, 0, "nothing in " .. kind)
 	end
-	local W = fresh({ world = false, battlegrounds = true, arenas = true })
-	eq(W.ns.db.world, nil, "old zone toggles are cleared")
-	eq(W.ns.db.battlegrounds, nil)
+	local W = fresh()
 	ganked(W)
 	eq(#W.emotes, 1, "and the world is always on")
 end)
@@ -413,20 +401,6 @@ test("works without UNIT_COMBAT by falling back on being in combat", function()
 	eq(#W.emotes, 1)
 end)
 
-test("counts each ganker once per fight", function()
-	local W = fresh()
-	ganked(W)
-	W.units.target.target = nil -- they look away
-	W.advance(10)
-	W.units.target.target = "player"
-	W.hit() -- back 10 seconds later: same fight
-	W.units.target.target = nil
-	W.advance(100)
-	W.units.target.target = "player"
-	W.hit() -- much later: a new fight
-	eq(W.ns.db.gankers.Gorgrom, 2)
-end)
-
 test("switches to a new attacker", function()
 	local W = fresh()
 	ganked(W)
@@ -435,7 +409,6 @@ test("switches to a new attacker", function()
 	W.hit()
 	W.advance(0.3)
 	assert(printedMatch(W, "Zugzug.*Applause commencing"))
-	eq(W.ns.db.gankers.Zugzug, 1)
 end)
 
 test("idle out of combat", function()
@@ -447,13 +420,13 @@ test("idle out of combat", function()
 	eq(W.watching(), false)
 end)
 
-test("/skill opens the options panel", function()
+test("/debt opens the options panel", function()
 	local W = fresh()
 	W.slash("")
-	eq(W.openedCategory, "Skill Issue")
+	eq(W.openedCategory, "Blood Debt")
 end)
 
-test("/skill test plays one emote at your target", function()
+test("/debt test plays one emote at your target", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true, faction = "Alliance", level = 30 }
 	W.slash("test")
@@ -463,14 +436,14 @@ test("/skill test plays one emote at your target", function()
 	assert(W.emotes[1][1] ~= W.emotes[2][1])
 end)
 
-test("/skill test without a target explains itself", function()
+test("/debt test without a target explains itself", function()
 	local W = fresh()
 	W.slash("test")
 	eq(#W.emotes, 0)
 	assert(W.printed[#W.printed]:find("Target someone"))
 end)
 
-test("/skill sim runs the loop on anyone for a few seconds", function()
+test("/debt sim runs the loop on anyone for a few seconds", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true, faction = "Alliance", level = 30 }
 	W.ns.db.interval = 2
@@ -478,10 +451,9 @@ test("/skill sim runs the loop on anyone for a few seconds", function()
 	W.advance(10)
 	eq(#W.emotes, 3) -- t=0, 2, 4
 	assert(printedMatch(W, "Simulation over: 3 emotes"))
-	eq(W.ns.db.gankers.Bob, nil, "sims don't count")
 end)
 
-test("/skill stop ends a sim", function()
+test("/debt stop ends a sim", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true }
 	W.slash("sim")
@@ -490,13 +462,12 @@ test("/skill stop ends a sim", function()
 	eq(#W.emotes, 1)
 end)
 
-test("/skill status and stats run", function()
+test("/debt status runs", function()
 	local W = fresh()
 	ganked(W)
 	W.slash("status")
 	assert(printedMatch(W, "applauding Gorgrom"))
-	W.slash("stats")
-	assert(printedMatch(W, "1%. Gorgrom %- 1"))
+	assert(printedMatch(W, "ledger: 0 gankers, 0 open bounties"))
 end)
 
 test("old or broken saved settings are repaired", function()
@@ -508,7 +479,7 @@ end)
 
 test("options panel registers a setting for every option with matching defaults", function()
 	local W = fresh()
-	local skip = { gankers = true, debug = true }
+	local skip = { ledger = true, debug = true }
 	for key, default in pairs(W.ns.DEFAULTS) do
 		if not skip[key] then
 			local s = W.settings[key]
@@ -517,7 +488,7 @@ test("options panel registers a setting for every option with matching defaults"
 			eq(s.kind, type(default), key .. " type")
 		end
 	end
-	eq(W.registeredCategory and W.registeredCategory.name, "Skill Issue")
+	eq(W.registeredCategory and W.registeredCategory.name, "Blood Debt")
 	eq(W.ns.FormatGap(10), "10+ (skull)")
 	eq(W.ns.FormatGap(4), "4+")
 end)
@@ -525,21 +496,345 @@ end)
 test("options buttons run without errors", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true }
-	W.ns.db.gankers.Gorgrom = 3
+	W.ns.db.ledger.X = { name = "Gorgrom", kills = {}, avenged = {}, total = 0 }
 	for _, init in ipairs(W.buttons) do
 		if init.onClick then init.onClick() end
 	end
-	eq(next(W.ns.db.gankers), nil, "reset cleared gankers")
+	assert(W.ns.db.ledger.X, "one click doesn't wipe")
+	for _, init in ipairs(W.buttons) do
+		if init.button == "Forget everyone" then init.onClick() end
+	end
+	eq(next(W.ns.db.ledger), nil, "the second click wipes")
 end)
 
 test("compartment clicks open options and toggle", function()
 	local W = fresh()
-	SkillIssue_OnCompartmentClick(nil, "LeftButton")
-	eq(W.openedCategory, "Skill Issue")
-	SkillIssue_OnCompartmentClick(nil, "RightButton")
+	BloodDebt_OnCompartmentClick(nil, "LeftButton")
+	eq(W.openedCategory, "Blood Debt")
+	BloodDebt_OnCompartmentClick(nil, "RightButton")
 	eq(W.ns.db.enabled, false)
-	SkillIssue_OnCompartmentEnter(nil, {})
-	SkillIssue_OnCompartmentLeave()
+	BloodDebt_OnCompartmentEnter(nil, {})
+	BloodDebt_OnCompartmentLeave()
+end)
+
+----------------------------------------------------------------------
+-- The ledger
+----------------------------------------------------------------------
+
+local GORG = "Player-9-GORG"
+local MIN = 60
+
+-- Jump the clock without running frames.
+local function jump(W, seconds) W.time = W.time + seconds end
+
+-- Gorgrom kills you, `gap` seconds after the last time.
+local function killed(W, gap)
+	jump(W, gap or 0)
+	W.res()
+	ganked(W)
+	W.die()
+end
+
+local function become(W, name, level)
+	W.me.name, W.level = name, level
+end
+
+test("dying to a skull puts them on the ledger: who, where and your level", function()
+	local W = fresh()
+	killed(W)
+	local e = W.ns.db.ledger[GORG]
+	assert(e, "on the ledger")
+	eq(e.name, "Gorgrom")
+	eq(e.total, 1)
+	eq(e.kills[1].victim, "Aldric")
+	eq(e.kills[1].vlevel, 30)
+	eq(e.kills[1].zone, "Hillsbrad Foothills")
+	eq(W.ns.Rank(e), 1)
+	eq(W.ns.BountyOpen(e), false, "one kill is no bounty")
+	assert(printedMatch(W, "Gorgrom killed you%. They're on your ledger as a Ganker%."))
+	assert(printedMatch(W, "|cffff2020Gorgrom killed you"), "in red")
+end)
+
+test("dying with no skull on you records nothing", function()
+	local W = fresh()
+	W.enterCombat()
+	W.die()
+	eq(next(W.ns.db.ledger), nil)
+end)
+
+test("dying just after they paused still counts; long after doesn't", function()
+	local W = fresh()
+	ganked(W)
+	W.advance(3) -- paused: no hit for a second
+	eq(W.ns.Session(), nil)
+	W.die()
+	eq(W.ns.db.ledger[GORG].total, 1, "a DoT or a last hit before they turned away")
+	local W2 = fresh()
+	ganked(W2)
+	W2.advance(20)
+	W2.die()
+	eq(next(W2.ns.db.ledger), nil)
+end)
+
+test("three kills each within 10 minutes is a camp: Camper, bounty open, flashed", function()
+	local W = fresh()
+	killed(W)
+	killed(W, 3 * MIN)
+	assert(printedMatch(W, "Gorgrom killed you again: 2 times in 3 minutes%."))
+	killed(W, 4 * MIN)
+	assert(printedMatch(W, "Gorgrom is camping you: 3 kills in 7 minutes%."))
+	assert(printedMatch(W, "Gorgrom is now a Camper%. Bounty open%."))
+	local e = W.ns.db.ledger[GORG]
+	eq(W.ns.Rank(e), 2)
+	eq(W.ns.BountyOpen(e), true)
+	eq(#W.flashes, 1)
+	assert(W.flashes[1]:find("Camper"), W.flashes[1])
+	eq(W.sounds, 1)
+	killed(W, 2 * MIN)
+	eq(#W.ns.Camps(e), 1, "a fourth kill extends the same camp")
+	eq(W.ns.Camps(e)[1].count, 4)
+	eq(#W.flashes, 1, "no new flash for the same rank")
+end)
+
+test("kills more than 10 minutes apart aren't a camp", function()
+	local W = fresh()
+	killed(W)
+	killed(W, 11 * MIN)
+	killed(W, 11 * MIN)
+	local e = W.ns.db.ledger[GORG]
+	eq(#W.ns.Camps(e), 0)
+	eq(W.ns.Rank(e), 1)
+	eq(W.ns.BountyOpen(e), false)
+	assert(printedMatch(W, "That's 3 kills on your characters"))
+end)
+
+test("seven kills within 24 hours is a Griefer", function()
+	local W = fresh()
+	for i = 1, 6 do killed(W, i == 1 and 0 or 2 * 60 * MIN) end
+	eq(W.ns.Rank(W.ns.db.ledger[GORG]), 1, "six spread-out kills")
+	killed(W, 2 * 60 * MIN) -- 12 hours since the first
+	eq(W.ns.Rank(W.ns.db.ledger[GORG]), 3)
+	assert(printedMatch(W, "Gorgrom is now a Griefer%. Bounty open%."))
+end)
+
+test("camps on three different days, on any of your characters, is a Nemesis", function()
+	local W = fresh()
+	local function camp()
+		killed(W)
+		killed(W, MIN)
+		killed(W, MIN)
+	end
+	camp()
+	jump(W, 24 * 60 * MIN)
+	become(W, "Brannoc", 22)
+	camp()
+	eq(W.ns.Rank(W.ns.db.ledger[GORG]), 2)
+	jump(W, 24 * 60 * MIN)
+	camp()
+	local e = W.ns.db.ledger[GORG]
+	eq(W.ns.Rank(e), 4)
+	local lines = table.concat(W.ns.RecordLines(e), "\n")
+	assert(lines:find("Gorgrom — Nemesis%. Bounty open%."), lines)
+	assert(lines:find("Camped Aldric %(level 30%)"), lines)
+	assert(lines:find("Camped Brannoc %(level 22%)"), lines)
+	assert(lines:find("9 kills in all, on 2 characters: Aldric, Brannoc%."), lines)
+end)
+
+test("the record: the day, your level, how many kills over how long, the rank", function()
+	local W = fresh()
+	killed(W)
+	killed(W, 9 * MIN)
+	killed(W, 9 * MIN) -- 18 minutes after the first
+	local lines = W.ns.RecordLines(W.ns.db.ledger[GORG], 58)
+	eq(lines[1], "Gorgrom — Camper. Bounty open.")
+	local day = os.date("%a, %b ", W.epoch) .. tonumber(os.date("%d", W.epoch))
+	eq(lines[2], ("Camped Aldric (level 30) on %s in Hillsbrad Foothills: killed you 3 times in 18 minutes."):format(day))
+	eq(lines[3], "3 kills in all, on 1 character: Aldric.")
+	eq(lines[4], "Level 58, 28 above you.")
+end)
+
+test("wording for times and levels", function()
+	local ns = fresh().ns
+	eq(ns.Duration(30), "under a minute")
+	eq(ns.Duration(18 * 60), "18 minutes")
+	eq(ns.Duration(60 * 60), "1 hour")
+	eq(ns.Duration(72 * 60), "1 hour 12 minutes")
+	eq(ns.LevelLine(-1, 30), "Still a skull to you. Not yet.")
+	eq(ns.LevelLine(45, 30), "Level 45, 15 above you.")
+	eq(ns.LevelLine(52, 60), "Level 52, 8 below you. Collect.")
+	eq(ns.LevelLine(58, 60), "Level 58 vs your 60. Fair fight.")
+end)
+
+-- Gorgrom camps Aldric, then you log your level 60.
+local function campedThenSixty(W)
+	killed(W)
+	killed(W, MIN)
+	killed(W, MIN)
+	W.res()
+	W.units.target = nil
+	jump(W, 24 * 60 * MIN)
+	become(W, "Brannoc", 60)
+	W.clear()
+end
+
+test("on another character, they show up and you get their record in red", function()
+	local W = fresh()
+	campedThenSixty(W)
+	W.units.nameplate1 = skull({ level = 58, combat = false, target = nil })
+	W.nameplates = { "nameplate1" }
+	W.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+	assert(printedMatch(W, "Gorgrom — Camper%. Bounty open%."), "headline")
+	assert(printedMatch(W, "Camped Aldric %(level 30%) on .*killed you 3 times in 2 minutes%."), "the camp")
+	assert(printedMatch(W, "Level 58 vs your 60%. Fair fight%."), "how you stack up now")
+	for _, line in ipairs(W.printed) do assert(line:find("|cffff2020"), "red: " .. line) end
+	eq(#W.flashes, 1)
+	-- Once per 10 minutes.
+	W.clear()
+	W.fire("PLAYER_TARGET_CHANGED")
+	W.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+	eq(#W.printed, 0)
+	jump(W, 11 * MIN)
+	W.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+	assert(printedMatch(W, "Gorgrom — Camper"))
+end)
+
+test("strangers get no alert and no mark", function()
+	local W = fresh()
+	campedThenSixty(W)
+	W.units.nameplate2 = skull({ guid = "Player-9-ZUG", name = "Zugzug", level = 58 })
+	W.nameplates = { "nameplate2" }
+	W.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
+	eq(#W.printed, 0)
+	eq(W.plateFrames.nameplate2.BloodDebtMark, nil)
+end)
+
+test("marked over their head and on the target frame, until you turn it off", function()
+	local W = fresh()
+	campedThenSixty(W)
+	W.units.nameplate1 = skull({ level = 58 })
+	W.nameplates = { "nameplate1" }
+	W.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+	local mark = W.plateFrames.nameplate1.BloodDebtMark
+	assert(mark and mark:IsShown(), "nameplate mark")
+	eq(mark.label.text, "Camper · Bounty")
+	W.units.target = W.units.nameplate1
+	W.fire("PLAYER_TARGET_CHANGED")
+	local badge
+	for _, f in ipairs(W.frames) do
+		if f.parent == TargetFrame then badge = f end
+	end
+	assert(badge and badge:IsShown(), "target frame badge")
+	W.ns.SetOption("nameplates", false)
+	W.ns.SetOption("targetFrame", false)
+	W.ns.RefreshMarks()
+	eq(mark:IsShown(), false)
+	eq(badge:IsShown(), false)
+	W.fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
+end)
+
+test("their tooltip shows rank, kills, camps and the bounty", function()
+	local W = fresh()
+	campedThenSixty(W)
+	W.units.mouseover = skull({ level = 58 })
+	W.tooltipUnit = "mouseover"
+	W.tooltipHook(GameTooltip)
+	eq(W.tooltipLines[1], "Blood Debt: Camper, 3 kills, 1 camp")
+	eq(W.tooltipLines[2], "Bounty open")
+end)
+
+test("they die while you're fighting them: debt paid; a new kill reopens it", function()
+	local W = fresh()
+	campedThenSixty(W)
+	W.units.target = skull({ level = 58 })
+	W.enterCombat()
+	W.advance(0.5)
+	W.units.target.dead = true
+	W.advance(0.2)
+	assert(printedMatch(W, "Blood debt paid: Gorgrom is dead%. Bounty closed%."))
+	local e = W.ns.db.ledger[GORG]
+	eq(W.ns.BountyOpen(e), false)
+	eq(e.avenged[1].by, "Brannoc")
+	eq(W.ns.Headline(e), "Gorgrom — Camper. Avenged.")
+	assert(table.concat(W.ns.RecordLines(e), "\n"):find("Avenged by Brannoc on "))
+	W.advance(1)
+	eq(#e.avenged, 1, "once per death")
+	-- Back on the lowbie, they do it again.
+	W.leaveCombat()
+	become(W, "Aldric", 30)
+	jump(W, 60 * MIN)
+	killed(W)
+	assert(printedMatch(W, "Bounty reopened on Gorgrom%."))
+	eq(W.ns.BountyOpen(e), true)
+end)
+
+test("a ledger player dying near you without a fight isn't your revenge", function()
+	local W = fresh()
+	campedThenSixty(W)
+	W.units.nameplate1 = skull({ level = 58, target = "party1" })
+	W.nameplates = { "nameplate1" }
+	W.enterCombat() -- fighting a mob
+	W.advance(0.5)
+	W.units.nameplate1.dead = true
+	W.advance(0.5)
+	eq(#W.ns.db.ledger[GORG].avenged, 0)
+end)
+
+test("/debt list, show, avenged and forgive", function()
+	local W = fresh()
+	W.slash("list")
+	assert(printedMatch(W, "Your ledger is empty"))
+	campedThenSixty(W)
+	W.slash("list")
+	assert(printedMatch(W, "Hall of Lame: 1 ganker, 1 open bounty%."))
+	assert(printedMatch(W, "1%. Gorgrom — Camper, 3 kills on 1 character%. Bounty open%."))
+	W.clear()
+	W.slash("show gorgrom")
+	assert(printedMatch(W, "Gorgrom — Camper%. Bounty open%."))
+	assert(printedMatch(W, "Camped Aldric"))
+	W.slash("show nobody")
+	assert(printedMatch(W, "nobody isn't on your ledger"))
+	W.slash("avenged Gorgrom")
+	eq(W.ns.BountyOpen(W.ns.db.ledger[GORG]), false)
+	eq(W.ns.db.ledger[GORG].avenged[1].manual, true)
+	W.slash("forgive Gorgrom")
+	eq(W.ns.db.ledger[GORG], nil)
+	W.slash("forgive")
+	assert(printedMatch(W, "Who%? /debt forgive <name>"))
+end)
+
+test("nothing goes on the ledger when off, outside the world, or in a sim", function()
+	local W = fresh()
+	W.slash("off")
+	killed(W)
+	eq(next(W.ns.db.ledger), nil, "off")
+	local W2 = fresh()
+	W2.instance = { true, "pvp" }
+	killed(W2)
+	eq(next(W2.ns.db.ledger), nil, "battleground")
+	local W3 = fresh()
+	W3.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true }
+	W3.slash("sim")
+	W3.die()
+	eq(next(W3.ns.db.ledger), nil, "sim")
+end)
+
+test("with the applause off, the ledger still keeps count, silently", function()
+	local W = fresh()
+	W.ns.db.applause = false
+	killed(W)
+	eq(#W.emotes, 0)
+	assert(not printedMatch(W, "Applause commencing"))
+	assert(not printedMatch(W, "for their trouble"))
+	eq(W.ns.db.ledger[GORG].total, 1)
+end)
+
+test("the ledger is account-wide", function()
+	local found
+	for line in io.lines(root .. "/BloodDebt.toc") do
+		if line:find("^## SavedVariables: BloodDebtDB") then found = true end
+		assert(not line:find("PerCharacter"), "nothing per character")
+	end
+	assert(found)
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

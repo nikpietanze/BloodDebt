@@ -1,4 +1,4 @@
--- A fake WoW Forever client: just enough API to load Skill Issue from its TOC
+-- A fake WoW Forever client: just enough API to load Blood Debt from its TOC
 -- and drive it with events. Run the tests from the repo root.
 local M = {}
 
@@ -8,7 +8,7 @@ M.ME = "Player-1-PLAYER"
 
 local function tocFiles(root)
 	local files = {}
-	for line in io.lines(root .. "/SkillIssue.toc") do
+	for line in io.lines(root .. "/BloodDebt.toc") do
 		line = line:gsub("\r", "")
 		if line ~= "" and not line:find("^#") then files[#files + 1] = (line:gsub("\\", "/")) end
 	end
@@ -35,6 +35,12 @@ function M.install(root, savedDB)
 		settings = {},
 		buttons = {},
 		openedCategory = nil,
+		epoch = os.time({ year = 2026, month = 12, day = 6, hour = 12 }),
+		zone = "Hillsbrad Foothills",
+		realm = "Skyborne",
+		flashes = {},
+		sounds = 0,
+		tooltipLines = {},
 	}
 	W.me = { guid = M.ME, name = "Aldric", player = true }
 
@@ -63,7 +69,15 @@ function M.install(root, savedDB)
 	_G.GetBuildInfo = function() return "1.60.1", "99999", "Nov 1 2026", 16001 end
 	_G.C_AddOns = { GetAddOnMetadata = function() return "@project-version@" end }
 	_G.UnitGUID = function(unit) return field(unit, "guid") end
-	_G.UnitName = function(unit) return field(unit, "name") end
+	_G.UnitName = function(unit)
+		local u = resolve(unit)
+		if u then return u.name, u.realm end
+	end
+	_G.UnitRace = function(unit) return field(unit, "race") end
+	_G.GetRealmName = function() return W.realm end
+	_G.GetRealZoneText = function() return W.zone end
+	_G.time = function() return W.epoch + math.floor(W.time - 1000) end
+	_G.date = os.date
 	_G.UnitExists = function(unit) return resolve(unit) ~= nil end
 	_G.UnitIsPlayer = function(unit) return field(unit, "player") == true end
 	_G.UnitIsDeadOrGhost = function(unit) return field(unit, "dead") == true end
@@ -87,12 +101,30 @@ function M.install(root, savedDB)
 		local ua, ub = resolve(a), resolve(b)
 		return ua ~= nil and ua == ub
 	end
+	W.plateFrames = {}
+	local function plate(token)
+		W.plateFrames[token] = W.plateFrames[token] or { namePlateUnitToken = token }
+		return W.plateFrames[token]
+	end
 	_G.C_NamePlate = {
 		GetNamePlates = function()
 			local plates = {}
-			for i, token in ipairs(W.nameplates) do plates[i] = { namePlateUnitToken = token } end
+			for i, token in ipairs(W.nameplates) do plates[i] = plate(token) end
 			return plates
 		end,
+		GetNamePlateForUnit = function(token)
+			for _, t in ipairs(W.nameplates) do
+				if t == token then return plate(token) end
+			end
+		end,
+	}
+	_G.RaidWarningFrame = {}
+	_G.RaidNotice_AddMessage = function(_, text) W.flashes[#W.flashes + 1] = text end
+	_G.SOUNDKIT = { RAID_WARNING = 8959 }
+	_G.PlaySound = function() W.sounds = W.sounds + 1 end
+	_G.Enum = { TooltipDataType = { Unit = 2 } }
+	_G.TooltipDataProcessor = {
+		AddTooltipPostCall = function(_, fn) W.tooltipHook = fn end,
 	}
 	_G.IsInInstance = function() return W.instance[1], W.instance[2] end
 	_G.C_ChatInfo = {
@@ -113,11 +145,25 @@ function M.install(root, savedDB)
 		for i = 1, select("#", ...) do parts[i] = tostring(select(i, ...)) end
 		W.printed[#W.printed + 1] = table.concat(parts, " ")
 	end
-	_G.GameTooltip = setmetatable({}, { __index = function() return function() end end })
+	_G.GameTooltip = setmetatable({
+		GetUnit = function() return W.tooltipUnit and W.resolve(W.tooltipUnit) and W.resolve(W.tooltipUnit).name, W.tooltipUnit end,
+		AddLine = function(_, text) W.tooltipLines[#W.tooltipLines + 1] = text end,
+	}, { __index = function() return function() end end })
 	_G.SlashCmdList = {}
 	_G.UIParent = {}
-	_G.CreateFrame = function()
-		local f = { events = {}, scripts = {}, shown = true }
+	local function region()
+		return setmetatable({}, { __index = function(t, k)
+			if k == "SetText" then return function(self, text) self.text = text end end
+			return function() end
+		end })
+	end
+	_G.TargetFrame = { name = "TargetFrame" }
+	_G.CreateFrame = function(_, _, parent)
+		local f = { events = {}, scripts = {}, shown = true, parent = parent }
+		function f:SetSize() end
+		function f:SetPoint() end
+		function f:CreateTexture() return region() end
+		function f:CreateFontString() return region() end
 		function f:RegisterEvent(e) self.events[e] = true end
 		function f:RegisterUnitEvent(e) self.events[e] = true end
 		function f:UnregisterEvent(e) self.events[e] = nil end
@@ -198,21 +244,31 @@ function M.install(root, savedDB)
 		W.inCombat = false
 		W.fire("PLAYER_REGEN_ENABLED")
 	end
-	function W.clear() W.emotes, W.printed = {}, {} end
-	function W.slash(msg) SlashCmdList.SKILLISSUE(msg) end
+	function W.clear() W.emotes, W.printed, W.flashes = {}, {}, {} end
+	function W.slash(msg) SlashCmdList.BLOODDEBT(msg) end
+	-- You die / come back.
+	function W.die()
+		W.dead = true
+		W.fire("PLAYER_DEAD")
+	end
+	function W.res()
+		W.dead = false
+		W.inCombat = false
+		W.fire("PLAYER_REGEN_ENABLED")
+	end
 	function W.watching()
 		for _, f in ipairs(W.frames) do
 			if f.scripts.OnUpdate then return f.shown end
 		end
 	end
 
-	_G.SkillIssueDB = savedDB
+	_G.BloodDebtDB = savedDB
 	local ns = {}
 	for _, file in ipairs(tocFiles(root)) do
-		assert(loadfile(root .. "/" .. file))("SkillIssue", ns)
+		assert(loadfile(root .. "/" .. file))("BloodDebt", ns)
 	end
 	W.ns = ns
-	W.fire("ADDON_LOADED", "SkillIssue")
+	W.fire("ADDON_LOADED", "BloodDebt")
 	W.fire("PLAYER_LOGIN")
 	return W
 end

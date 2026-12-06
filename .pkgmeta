@@ -1,4 +1,4 @@
-package-as: SkillIssue
+package-as: BloodDebt
 
 manual-changelog:
   filename: CHANGELOG.md

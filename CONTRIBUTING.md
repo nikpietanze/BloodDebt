@@ -1,13 +1,17 @@
 # Contributing
 
-Thanks for helping out. A few ground rules keep Skill Issue small and keep people from reporting you:
+Thanks for helping out. A few ground rules keep Blood Debt honest and keep its users from getting reported:
 
-- **Built-in emotes only.** No `/say`, `/yell`, `/e` text, whispers, channels or addon messages. The joke is the emote.
-- **Only when you're the one being ganked.** Skill Issue reacts to skulls attacking you, never starts anything, and stops the moment the attack does.
-- **No protected calls.** Nothing that needs a hardware event or secure code. Respect the client's chat lockdown and secret values (`issecretvalue`).
+- **Nothing sent to other players but built-in emotes.** No `/say`, `/yell`, `/e` text, whispers, channels or addon messages. The ledger is yours alone.
+- **Only about what happened to you.** Blood Debt records skulls who killed your characters and marks them for you. It never starts anything, and the applause stops the moment the attack does.
+- **No protected calls.** Nothing that needs a hardware event or secure code. Respect the client's chat lockdown and secret values (`issecretvalue`). Marks are your own frames parented to Blizzard's. Never modify Blizzard frames.
 - **Run the tests.** `lua5.1 tests/test_core.lua .` must pass. New behavior gets a test against the mocked client in `tests/wowmock.lua`.
-- **Test in game.** Say in your PR what you tested, on which client build (`/skill status`), and what you couldn't verify. `/skill sim` on a friend covers most of the emote side without needing a real gank.
+- **Test in game.** Say in your PR what you tested, on which client build (`/debt status`), and what you couldn't verify. A friend on the other faction makes the sighting, mark and revenge checks possible without a real gank.
 - Use tabs for indentation in Lua.
+
+## Changing the ranks
+
+The thresholds are at the top of [Ledger.lua](Ledger.lua), with where they came from. If you change one, say why, preferably with real examples, and update the rank table in the README and on CurseForge.
 
 ## Adding an emote
 

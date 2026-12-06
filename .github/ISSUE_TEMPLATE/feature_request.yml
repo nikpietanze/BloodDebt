@@ -4,7 +4,7 @@ labels: [enhancement]
 body:
   - type: markdown
     attributes:
-      value: Skill Issue aims to stay small and emote-only. Check the ground rules in CONTRIBUTING.md before suggesting a big addition.
+      value: Check the ground rules in CONTRIBUTING.md before suggesting a big addition.
   - type: textarea
     id: idea
     attributes:
