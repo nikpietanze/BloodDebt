@@ -557,7 +557,7 @@ function ns.Simulate(seconds)
 		sim = true, untilTime = now() + seconds,
 	}
 	nextEmote = now()
-	ns.Print(("Simulating: %s ganks you for %ds. /debt stop to end it."):format(name, seconds))
+	ns.Print(("Simulating: %s ganks you for %ds. /bd stop to end it."):format(name, seconds))
 	watch()
 	ns.Tick()
 end

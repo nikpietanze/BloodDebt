@@ -67,7 +67,7 @@ While a skull is attacking you, your character plays `/clap`, `/congratulate`, `
 
 ## Settings
 
-Everything is under **Esc → Options → AddOns → Blood Debt**. Type `/debt` or click Blood Debt in the minimap's addons menu to get there.
+Everything is under **Esc → Options → AddOns → Blood Debt**. Type `/bd` or click Blood Debt in the minimap's addons menu to get there.
 
 | Section | Settings |
 |---|---|
@@ -84,17 +84,17 @@ It only runs in the open world. It never runs in battlegrounds, arenas or dungeo
 
 | Command | What it does |
 |---|---|
-| `/debt` | Open the options (`/blooddebt` works too) |
-| `/debt list` | Everyone on your ledger, open bounties first |
-| `/debt show <name>` | One player's full record |
-| `/debt avenged <name>` | Close a bounty by hand, when you got them and Blood Debt didn't see it |
-| `/debt forgive <name>` | Take someone off your ledger |
-| `/debt on` / `/debt off` | Turn it all on or off |
-| `/debt test` | Play one emote at your target |
-| `/debt sim [seconds]` | Run the applause at your target for 8 seconds (or 2 to 60). Nothing goes on the ledger |
-| `/debt stop` | Stop whatever's running |
-| `/debt status` | Client, settings, detection and ledger details for bug reports |
-| `/debt debug` | Print every attack, kill and emote Blood Debt sees |
+| `/bd` | Open the options (`/blooddebt` works too) |
+| `/bd list` | Everyone on your ledger, open bounties first |
+| `/bd show <name>` | One player's full record |
+| `/bd avenged <name>` | Close a bounty by hand, when you got them and Blood Debt didn't see it |
+| `/bd forgive <name>` | Take someone off your ledger |
+| `/bd on` / `/bd off` | Turn it all on or off |
+| `/bd test` | Play one emote at your target |
+| `/bd sim [seconds]` | Run the applause at your target for 8 seconds (or 2 to 60). Nothing goes on the ledger |
+| `/bd stop` | Stop whatever's running |
+| `/bd status` | Client, settings, detection and ledger details for bug reports |
+| `/bd debug` | Print every attack, kill and emote Blood Debt sees |
 
 ## How it works
 
@@ -106,7 +106,7 @@ WoW Forever's client restricts the combat log for addons, so Blood Debt can't re
 
 If you die while one is on you, or within 15 seconds of them stopping, that's their kill. Deaths to someone Blood Debt never saw (no nameplate, not targeted) aren't counted, and a skull standing next to the mob that actually killed you gets the blame. Enemy nameplates on makes detection much better.
 
-Revenge works the same way in reverse. A ledger player who dies within 10 seconds of you fighting them (your target, or targeting you) counts as avenged. If you got them some other way, `/debt avenged <name>` closes it.
+Revenge works the same way in reverse. A ledger player who dies within 10 seconds of you fighting them (your target, or targeting you) counts as avenged. If you got them some other way, `/bd avenged <name>` closes it.
 
 WoW Forever also locks chat for addons at certain times. The applause holds during a lockdown. The ledger, marks and alerts aren't affected. Blood Debt never makes protected calls and never sends anything to other players but built-in emotes.
 
@@ -136,7 +136,7 @@ The suite covers:
 
 ## Bugs and ideas
 
-Open an [issue](https://github.com/nikpietanze/BloodDebt/issues). For bugs, include the output of `/debt status` and any Lua error text (BugSack makes this easy). Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Open an [issue](https://github.com/nikpietanze/BloodDebt/issues). For bugs, include the output of `/bd status` and any Lua error text (BugSack makes this easy). Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

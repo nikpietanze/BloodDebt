@@ -120,14 +120,14 @@ ns.OnLoad(function()
 	button("One emote at your target", "Test", function() ns.Test() end,
 		"Play one real emote at your target. Everyone nearby sees it.")
 	button("Simulate a gank", "Simulate", function() ns.Simulate() end,
-		"Run the applause at your target for 8 seconds, as if they were a skull attacking you. Everyone nearby sees it. Nothing goes on the ledger. /debt stop ends it early.")
+		"Run the applause at your target for 8 seconds, as if they were a skull attacking you. Everyone nearby sees it. Nothing goes on the ledger. /bd stop ends it early.")
 
 	header("Hall of Lame")
 
 	button("Your ledger", "Show", function() ns.PrintLedger() end,
-		"Print everyone on your ledger, open bounties first. /debt show <name> for one player's full record.")
+		"Print everyone on your ledger, open bounties first. /bd show <name> for one player's full record.")
 	button("Forget everyone", "Wipe", function() ns.WipeLedger() end,
-		"Wipe the ledger for every character on your account. Click twice to confirm. /debt forgive <name> removes one player.")
+		"Wipe the ledger for every character on your account. Click twice to confirm. /bd forgive <name> removes one player.")
 
 	Settings.RegisterAddOnCategory(category)
 end)

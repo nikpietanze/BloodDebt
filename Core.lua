@@ -155,7 +155,7 @@ function ns.SetEnabled(value)
 	ns.Print(value and "On. Your ledger is open." or "Off. Nothing is tracked or marked until you turn it back on.")
 end
 
-local USAGE = "Commands: /debt [options | list | show <name> | avenged <name> | forgive <name> | test | sim [seconds] | stop | on | off | status | debug]"
+local USAGE = "Commands: /bd [options | list | show <name> | avenged <name> | forgive <name> | test | sim [seconds] | stop | on | off | status | debug]"
 
 local commands = {
 	on = function() ns.SetEnabled(true) end,
@@ -177,7 +177,7 @@ local commands = {
 ns.Commands = commands
 
 SLASH_BLOODDEBT1 = "/blooddebt"
-SLASH_BLOODDEBT2 = "/debt"
+SLASH_BLOODDEBT2 = "/bd"
 SlashCmdList.BLOODDEBT = function(input)
 	local command, args = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
 	command = command:lower()

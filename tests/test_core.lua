@@ -420,13 +420,13 @@ test("idle out of combat", function()
 	eq(W.watching(), false)
 end)
 
-test("/debt opens the options panel", function()
+test("/bd opens the options panel", function()
 	local W = fresh()
 	W.slash("")
 	eq(W.openedCategory, "Blood Debt")
 end)
 
-test("/debt test plays one emote at your target", function()
+test("/bd test plays one emote at your target", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true, faction = "Alliance", level = 30 }
 	W.slash("test")
@@ -436,14 +436,14 @@ test("/debt test plays one emote at your target", function()
 	assert(W.emotes[1][1] ~= W.emotes[2][1])
 end)
 
-test("/debt test without a target explains itself", function()
+test("/bd test without a target explains itself", function()
 	local W = fresh()
 	W.slash("test")
 	eq(#W.emotes, 0)
 	assert(W.printed[#W.printed]:find("Target someone"))
 end)
 
-test("/debt sim runs the loop on anyone for a few seconds", function()
+test("/bd sim runs the loop on anyone for a few seconds", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true, faction = "Alliance", level = 30 }
 	W.ns.db.interval = 2
@@ -453,7 +453,7 @@ test("/debt sim runs the loop on anyone for a few seconds", function()
 	assert(printedMatch(W, "Simulation over: 3 emotes"))
 end)
 
-test("/debt stop ends a sim", function()
+test("/bd stop ends a sim", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true }
 	W.slash("sim")
@@ -462,7 +462,7 @@ test("/debt stop ends a sim", function()
 	eq(#W.emotes, 1)
 end)
 
-test("/debt status runs", function()
+test("/bd status runs", function()
 	local W = fresh()
 	ganked(W)
 	W.slash("status")
@@ -779,7 +779,7 @@ test("a ledger player dying near you without a fight isn't your revenge", functi
 	eq(#W.ns.db.ledger[GORG].avenged, 0)
 end)
 
-test("/debt list, show, avenged and forgive", function()
+test("/bd list, show, avenged and forgive", function()
 	local W = fresh()
 	W.slash("list")
 	assert(printedMatch(W, "Your ledger is empty"))
@@ -799,7 +799,7 @@ test("/debt list, show, avenged and forgive", function()
 	W.slash("forgive Gorgrom")
 	eq(W.ns.db.ledger[GORG], nil)
 	W.slash("forgive")
-	assert(printedMatch(W, "Who%? /debt forgive <name>"))
+	assert(printedMatch(W, "Who%? /bd forgive <name>"))
 end)
 
 test("nothing goes on the ledger when off, outside the world, or in a sim", function()

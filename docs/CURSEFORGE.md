@@ -19,12 +19,12 @@ Blood Debt: Gorgrom — Camper. Bounty open.
 
 | Command | What it does |
 |---|---|
-| `/debt` | Settings |
-| `/debt list` | Your ledger, open bounties first |
-| `/debt show <name>` | One ganker's full record |
-| `/debt avenged <name>` | Close a bounty yourself |
-| `/debt forgive <name>` | Take someone off the ledger |
-| `/debt status` | Info for bug reports |
+| `/bd` | Settings |
+| `/bd list` | Your ledger, open bounties first |
+| `/bd show <name>` | One ganker's full record |
+| `/bd avenged <name>` | Close a bounty yourself |
+| `/bd forgive <name>` | Take someone off the ledger |
+| `/bd status` | Info for bug reports |
 
 ## Good to know
 
@@ -34,4 +34,4 @@ Blood Debt: Gorgrom — Camper. Bounty open.
 
 ## Bugs and ideas
 
-[GitHub Issues](https://github.com/nikpietanze/BloodDebt/issues). Include `/debt status` and any Lua errors.
+[GitHub Issues](https://github.com/nikpietanze/BloodDebt/issues). Include `/bd status` and any Lua errors.

@@ -448,7 +448,7 @@ function ns.PrintLedger()
 		print(("  %s"):format(ns.Red(("%d. %s — %s, %s on %s.%s"):format(i, e.name or "?", ns.RANKS[list[i].rank],
 			plural(e.total, "kill"), plural(#victims(e), "character"), list[i].open and " Bounty open." or ""))))
 	end
-	if #list > 15 then print("  " .. ns.Red(("...and %d more. /debt show <name> for anyone."):format(#list - 15))) end
+	if #list > 15 then print("  " .. ns.Red(("...and %d more. /bd show <name> for anyone."):format(#list - 15))) end
 end
 
 local function byName(text)
@@ -463,7 +463,7 @@ local function needName(args, verb)
 	local entry, id = byName(args)
 	if not entry then
 		if (args or "") == "" then
-			ns.Print(("Who? /debt %s <name>"):format(verb))
+			ns.Print(("Who? /bd %s <name>"):format(verb))
 		else
 			ns.Print(("%s isn't on your ledger."):format(args))
 		end
