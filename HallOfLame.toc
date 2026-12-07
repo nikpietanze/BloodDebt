@@ -1,18 +1,18 @@
 ## Interface: 16001
-## Title: Blood Debt
+## Title: Hall of Lame
 ## Notes: Remembers the skulls who gank and camp you, on every character: ranks, bounties and revenge. Applauds them while they're at it.
-## Author: Blood Debt contributors
+## Author: Hall of Lame contributors
 ## Version: @project-version@
 ## IconTexture: Interface\Icons\INV_Misc_Bone_HumanSkull_01
 ## Category: PvP
 ## X-License: MIT
-## X-Website: https://github.com/nikpietanze/BloodDebt
+## X-Website: https://github.com/nikpietanze/HallOfLame
 ## X-Curse-Project-ID: 1855806
 ## X-Category: PvP
-## SavedVariables: BloodDebtDB
-## AddonCompartmentFunc: BloodDebt_OnCompartmentClick
-## AddonCompartmentFuncOnEnter: BloodDebt_OnCompartmentEnter
-## AddonCompartmentFuncOnLeave: BloodDebt_OnCompartmentLeave
+## SavedVariables: HallOfLameDB
+## AddonCompartmentFunc: HallOfLame_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: HallOfLame_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: HallOfLame_OnCompartmentLeave
 
 Core.lua
 Gank.lua

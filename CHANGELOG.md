@@ -14,6 +14,6 @@ First release.
 - **Sighting alerts:** when someone on your ledger shows up on your nameplates or target, or attacks you, their record prints in red: rank, each camp (day, character, level, kills and how long), and their level against yours. Campers and worse flash mid-screen with the raid warning sound. At most once every 10 minutes per player.
 - **Marks:** a skull icon and rank over their nameplate and on the target frame, and their record in the unit tooltip.
 - **Applause:** `/clap`, `/congratulate`, `/question`, `/golfclap` or `/pity` at a skull every 0.25 seconds while they're attacking you, never the same one twice in a row. Pauses 1 second after they stop hitting you and resumes on their next hit.
-- **Commands:** `/bd list`, `show`, `avenged`, `forgive`, `test`, `sim`, `status` and `debug`.
-- **Options panel:** Esc → Options → AddOns → Blood Debt. Addon compartment entry: left-click for options, right-click to turn it on or off.
+- **Commands:** `/hol list`, `show`, `avenged`, `forgive`, `test`, `sim`, `status` and `debug`.
+- **Options panel:** Esc → Options → AddOns → Hall of Lame. Addon compartment entry: left-click for options, right-click to turn it on or off.
 - World PvP only: never in battlegrounds, arenas or dungeons.

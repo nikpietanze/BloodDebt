@@ -53,7 +53,7 @@ local function tokens(W)
 	return out
 end
 
-print("Blood Debt tests")
+print("Hall of Lame tests")
 
 test("a skull hitting you gets an emote right away, aimed at them", function()
 	local W = fresh()
@@ -420,13 +420,13 @@ test("idle out of combat", function()
 	eq(W.watching(), false)
 end)
 
-test("/bd opens the options panel", function()
+test("/hol opens the options panel", function()
 	local W = fresh()
 	W.slash("")
-	eq(W.openedCategory, "Blood Debt")
+	eq(W.openedCategory, "Hall of Lame")
 end)
 
-test("/bd test plays one emote at your target", function()
+test("/hol test plays one emote at your target", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true, faction = "Alliance", level = 30 }
 	W.slash("test")
@@ -436,14 +436,14 @@ test("/bd test plays one emote at your target", function()
 	assert(W.emotes[1][1] ~= W.emotes[2][1])
 end)
 
-test("/bd test without a target explains itself", function()
+test("/hol test without a target explains itself", function()
 	local W = fresh()
 	W.slash("test")
 	eq(#W.emotes, 0)
 	assert(W.printed[#W.printed]:find("Target someone"))
 end)
 
-test("/bd sim runs the loop on anyone for a few seconds", function()
+test("/hol sim runs the loop on anyone for a few seconds", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true, faction = "Alliance", level = 30 }
 	W.ns.db.interval = 2
@@ -453,7 +453,7 @@ test("/bd sim runs the loop on anyone for a few seconds", function()
 	assert(printedMatch(W, "Simulation over: 3 emotes"))
 end)
 
-test("/bd stop ends a sim", function()
+test("/hol stop ends a sim", function()
 	local W = fresh()
 	W.units.target = { guid = "Player-1-FRIEND", name = "Bob", player = true }
 	W.slash("sim")
@@ -462,7 +462,7 @@ test("/bd stop ends a sim", function()
 	eq(#W.emotes, 1)
 end)
 
-test("/bd status runs", function()
+test("/hol status runs", function()
 	local W = fresh()
 	ganked(W)
 	W.slash("status")
@@ -488,7 +488,7 @@ test("options panel registers a setting for every option with matching defaults"
 			eq(s.kind, type(default), key .. " type")
 		end
 	end
-	eq(W.registeredCategory and W.registeredCategory.name, "Blood Debt")
+	eq(W.registeredCategory and W.registeredCategory.name, "Hall of Lame")
 	eq(W.ns.FormatGap(10), "10+ (skull)")
 	eq(W.ns.FormatGap(4), "4+")
 end)
@@ -509,12 +509,12 @@ end)
 
 test("compartment clicks open options and toggle", function()
 	local W = fresh()
-	BloodDebt_OnCompartmentClick(nil, "LeftButton")
-	eq(W.openedCategory, "Blood Debt")
-	BloodDebt_OnCompartmentClick(nil, "RightButton")
+	HallOfLame_OnCompartmentClick(nil, "LeftButton")
+	eq(W.openedCategory, "Hall of Lame")
+	HallOfLame_OnCompartmentClick(nil, "RightButton")
 	eq(W.ns.db.enabled, false)
-	BloodDebt_OnCompartmentEnter(nil, {})
-	BloodDebt_OnCompartmentLeave()
+	HallOfLame_OnCompartmentEnter(nil, {})
+	HallOfLame_OnCompartmentLeave()
 end)
 
 ----------------------------------------------------------------------
@@ -705,7 +705,7 @@ test("strangers get no alert and no mark", function()
 	W.nameplates = { "nameplate2" }
 	W.fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
 	eq(#W.printed, 0)
-	eq(W.plateFrames.nameplate2.BloodDebtMark, nil)
+	eq(W.plateFrames.nameplate2.HallOfLameMark, nil)
 end)
 
 test("marked over their head and on the target frame, until you turn it off", function()
@@ -714,7 +714,7 @@ test("marked over their head and on the target frame, until you turn it off", fu
 	W.units.nameplate1 = skull({ level = 58 })
 	W.nameplates = { "nameplate1" }
 	W.fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
-	local mark = W.plateFrames.nameplate1.BloodDebtMark
+	local mark = W.plateFrames.nameplate1.HallOfLameMark
 	assert(mark and mark:IsShown(), "nameplate mark")
 	eq(mark.label.text, "Camper · Bounty")
 	W.units.target = W.units.nameplate1
@@ -738,11 +738,11 @@ test("their tooltip shows rank, kills, camps and the bounty", function()
 	W.units.mouseover = skull({ level = 58 })
 	W.tooltipUnit = "mouseover"
 	W.tooltipHook(GameTooltip)
-	eq(W.tooltipLines[1], "Blood Debt: Camper, 3 kills, 1 camp")
+	eq(W.tooltipLines[1], "Hall of Lame: Camper, 3 kills, 1 camp")
 	eq(W.tooltipLines[2], "Bounty open")
 end)
 
-test("they die while you're fighting them: debt paid; a new kill reopens it", function()
+test("they die while you're fighting them: avenged; a new kill reopens it", function()
 	local W = fresh()
 	campedThenSixty(W)
 	W.units.target = skull({ level = 58 })
@@ -750,7 +750,7 @@ test("they die while you're fighting them: debt paid; a new kill reopens it", fu
 	W.advance(0.5)
 	W.units.target.dead = true
 	W.advance(0.2)
-	assert(printedMatch(W, "Blood debt paid: Gorgrom is dead%. Bounty closed%."))
+	assert(printedMatch(W, "Avenged: Gorgrom is dead%. Bounty closed%."))
 	local e = W.ns.db.ledger[GORG]
 	eq(W.ns.BountyOpen(e), false)
 	eq(e.avenged[1].by, "Brannoc")
@@ -779,13 +779,13 @@ test("a ledger player dying near you without a fight isn't your revenge", functi
 	eq(#W.ns.db.ledger[GORG].avenged, 0)
 end)
 
-test("/bd list, show, avenged and forgive", function()
+test("/hol list, show, avenged and forgive", function()
 	local W = fresh()
 	W.slash("list")
 	assert(printedMatch(W, "Your ledger is empty"))
 	campedThenSixty(W)
 	W.slash("list")
-	assert(printedMatch(W, "Hall of Lame: 1 ganker, 1 open bounty%."))
+	assert(printedMatch(W, "Your ledger: 1 ganker, 1 open bounty%."))
 	assert(printedMatch(W, "1%. Gorgrom — Camper, 3 kills on 1 character%. Bounty open%."))
 	W.clear()
 	W.slash("show gorgrom")
@@ -799,7 +799,7 @@ test("/bd list, show, avenged and forgive", function()
 	W.slash("forgive Gorgrom")
 	eq(W.ns.db.ledger[GORG], nil)
 	W.slash("forgive")
-	assert(printedMatch(W, "Who%? /bd forgive <name>"))
+	assert(printedMatch(W, "Who%? /hol forgive <name>"))
 end)
 
 test("nothing goes on the ledger when off, outside the world, or in a sim", function()
@@ -830,8 +830,8 @@ end)
 
 test("the ledger is account-wide", function()
 	local found
-	for line in io.lines(root .. "/BloodDebt.toc") do
-		if line:find("^## SavedVariables: BloodDebtDB") then found = true end
+	for line in io.lines(root .. "/HallOfLame.toc") do
+		if line:find("^## SavedVariables: HallOfLameDB") then found = true end
 		assert(not line:find("PerCharacter"), "nothing per character")
 	end
 	assert(found)

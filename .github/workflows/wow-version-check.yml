@@ -32,7 +32,7 @@ jobs:
           fi
           IFS=. read -r major minor patch build <<< "$version"
           live=$((major * 10000 + minor * 100 + patch))
-          toc=$(sed -n 's/^## Interface: *\([0-9]*\).*/\1/p' BloodDebt.toc | tr -d '\r')
+          toc=$(sed -n 's/^## Interface: *\([0-9]*\).*/\1/p' HallOfLame.toc | tr -d '\r')
           echo "Live: $version (Interface $live). TOC: Interface $toc."
           if [ "$live" = "$toc" ]; then
             echo "Up to date."
@@ -47,11 +47,11 @@ jobs:
           fi
 
           gh issue create --title "$title" --body "$(cat <<EOF
-          WoW Forever **$version** is live. Blood Debt's TOC still says \`## Interface: $toc\`.
+          WoW Forever **$version** is live. Hall of Lame's TOC still says \`## Interface: $toc\`.
 
           - [ ] Check what changed in Blizzard's UI code: https://github.com/Gethe/wow-ui-source
-          - [ ] Log in with BugSack on, run \`/bd status\` and \`/bd sim\` on a target, open the options, get killed by a skull with \`/bd debug\` on
-          - [ ] Update \`## Interface\` in BloodDebt.toc to \`$live\`
+          - [ ] Log in with BugSack on, run \`/hol status\` and \`/hol sim\` on a target, open the options, get killed by a skull with \`/hol debug\` on
+          - [ ] Update \`## Interface\` in HallOfLame.toc to \`$live\`
           - [ ] Add a CHANGELOG entry, then tag a release
 
           Opened automatically by the WoW version check workflow.

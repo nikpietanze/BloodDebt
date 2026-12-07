@@ -1,12 +1,12 @@
--- Blood Debt: remember the skulls who gank and camp you, on every character,
+-- Hall of Lame: remember the skulls who gank and camp you, on every character,
 -- and know them when you meet them again. Applaud them while they're at it.
 
 local ADDON_NAME, ns = ...
 
-ns.NAME = "Blood Debt"
-ns.COLOR = "ff2020" -- Everything Blood Debt says is red.
+ns.NAME = "Hall of Lame"
+ns.COLOR = "ff2020" -- Everything Hall of Lame says is red.
 
--- The emotes Blood Debt plays, in options order. key is the saved setting,
+-- The emotes Hall of Lame plays, in options order. key is the saved setting,
 -- token is what C_ChatInfo.PerformEmote takes (/question's token is TALKQ).
 ns.EMOTES = {
 	{ key = "clap", token = "CLAP", command = "/clap", tooltip = "Clap excitedly for them." },
@@ -39,7 +39,7 @@ ns.DEFAULTS = {
 	question = true,
 	golfclap = true,
 	pity = true,
-	-- Account-wide: every character's debts, by ganker.
+	-- Account-wide: every character's gankers, by GUID.
 	ledger = {},
 	debug = false,
 }
@@ -97,8 +97,8 @@ frame:SetScript("OnEvent", function(self, event, name)
 	if event == "ADDON_LOADED" then
 		if name ~= ADDON_NAME then return end
 		self:UnregisterEvent("ADDON_LOADED")
-		BloodDebtDB = ns.Migrate(BloodDebtDB or {})
-		ns.db = BloodDebtDB
+		HallOfLameDB = ns.Migrate(HallOfLameDB or {})
+		ns.db = HallOfLameDB
 		for _, fn in ipairs(loadCallbacks) do fn() end
 	elseif event == "PLAYER_LOGIN" then
 		self:UnregisterEvent("PLAYER_LOGIN")
@@ -127,7 +127,7 @@ local function printStatus()
 end
 
 -- Addon compartment (the addons button by the minimap).
-function BloodDebt_OnCompartmentClick(_, mouseButton)
+function HallOfLame_OnCompartmentClick(_, mouseButton)
 	if mouseButton == "RightButton" then
 		ns.SetEnabled(not ns.db.enabled)
 	else
@@ -135,7 +135,7 @@ function BloodDebt_OnCompartmentClick(_, mouseButton)
 	end
 end
 
-function BloodDebt_OnCompartmentEnter(_, button)
+function HallOfLame_OnCompartmentEnter(_, button)
 	GameTooltip:SetOwner(button, "ANCHOR_LEFT")
 	GameTooltip:SetText(ns.NAME)
 	GameTooltip:AddLine(("%d on your ledger, %d open bounties"):format(ns.LedgerCount()), 1, 0.13, 0.13)
@@ -144,7 +144,7 @@ function BloodDebt_OnCompartmentEnter(_, button)
 	GameTooltip:Show()
 end
 
-function BloodDebt_OnCompartmentLeave()
+function HallOfLame_OnCompartmentLeave()
 	GameTooltip:Hide()
 end
 
@@ -155,7 +155,7 @@ function ns.SetEnabled(value)
 	ns.Print(value and "On. Your ledger is open." or "Off. Nothing is tracked or marked until you turn it back on.")
 end
 
-local USAGE = "Commands: /bd [options | list | show <name> | avenged <name> | forgive <name> | test | sim [seconds] | stop | on | off | status | debug]"
+local USAGE = "Commands: /hol [options | list | show <name> | avenged <name> | forgive <name> | test | sim [seconds] | stop | on | off | status | debug]"
 
 local commands = {
 	on = function() ns.SetEnabled(true) end,
@@ -176,9 +176,9 @@ local commands = {
 
 ns.Commands = commands
 
-SLASH_BLOODDEBT1 = "/blooddebt"
-SLASH_BLOODDEBT2 = "/bd"
-SlashCmdList.BLOODDEBT = function(input)
+SLASH_HALLOFLAME1 = "/halloflame"
+SLASH_HALLOFLAME2 = "/hol"
+SlashCmdList.HALLOFLAME = function(input)
 	local command, args = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
 	command = command:lower()
 	if command == "" or command == "options" or command == "config" then

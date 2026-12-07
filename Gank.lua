@@ -3,7 +3,7 @@
 --
 -- Forever's client is Midnight-derived: the combat log is restricted for
 -- addons, so it can't say who hit you. Instead, while you're in combat,
--- Blood Debt looks at every enemy it can see (target, soft target, focus,
+-- Hall of Lame looks at every enemy it can see (target, soft target, focus,
 -- mouseover, nameplates and party targets) for an opposite-faction
 -- player who shows as a skull, has you targeted and is in combat. The scan
 -- runs every 0.05s: the moment they retarget, leave combat or die, or you
@@ -17,7 +17,7 @@
 --
 -- The emotes are built-in ones (/clap and friends), which both factions see.
 -- Some emotes animate your character and WoW refuses those while you move.
--- Blood Debt watches its own emotes show in chat; one that doesn't show
+-- Hall of Lame watches its own emotes show in chat; one that doesn't show
 -- while you're moving is skipped while moving from then on.
 local _, ns = ...
 
@@ -424,11 +424,11 @@ function ns.Tick()
 	else
 		local reason
 		if not ns.db.enabled then
-			reason = "%s is off the hook. You turned Blood Debt off."
+			reason = "%s is off the hook. You turned Hall of Lame off."
 		elseif known(UnitIsDeadOrGhost("player")) then
 			reason = "You died. %s got %s for their trouble."
 		elseif not ns.ZoneAllowed() then
-			reason = "%s is safe here: Blood Debt is for world PvP only."
+			reason = "%s is safe here: Hall of Lame is for world PvP only."
 		end
 		if reason then
 			finish(reason)
@@ -557,7 +557,7 @@ function ns.Simulate(seconds)
 		sim = true, untilTime = now() + seconds,
 	}
 	nextEmote = now()
-	ns.Print(("Simulating: %s ganks you for %ds. /bd stop to end it."):format(name, seconds))
+	ns.Print(("Simulating: %s ganks you for %ds. /hol stop to end it."):format(name, seconds))
 	watch()
 	ns.Tick()
 end

@@ -348,7 +348,7 @@ function ns.Avenge(entry, manual)
 	table.insert(entry.avenged, { t = clock(), by = name or "?", byLevel = known(UnitLevel("player")), manual = manual })
 	local headline
 	if wasOpen then
-		headline = ("Blood debt paid: %s is dead. Bounty closed."):format(entry.name)
+		headline = ("Avenged: %s is dead. Bounty closed."):format(entry.name)
 	else
 		headline = ("%s is dead. Avenged."):format(entry.name)
 	end
@@ -442,13 +442,13 @@ function ns.PrintLedger()
 		return
 	end
 	local n, open = ns.LedgerCount()
-	ns.Print(("Hall of Lame: %s, %s."):format(plural(n, "ganker"), bounties(open)))
+	ns.Print(("Your ledger: %s, %s."):format(plural(n, "ganker"), bounties(open)))
 	for i = 1, math.min(15, #list) do
 		local e = list[i].entry
 		print(("  %s"):format(ns.Red(("%d. %s — %s, %s on %s.%s"):format(i, e.name or "?", ns.RANKS[list[i].rank],
 			plural(e.total, "kill"), plural(#victims(e), "character"), list[i].open and " Bounty open." or ""))))
 	end
-	if #list > 15 then print("  " .. ns.Red(("...and %d more. /bd show <name> for anyone."):format(#list - 15))) end
+	if #list > 15 then print("  " .. ns.Red(("...and %d more. /hol show <name> for anyone."):format(#list - 15))) end
 end
 
 local function byName(text)
@@ -463,7 +463,7 @@ local function needName(args, verb)
 	local entry, id = byName(args)
 	if not entry then
 		if (args or "") == "" then
-			ns.Print(("Who? /bd %s <name>"):format(verb))
+			ns.Print(("Who? /hol %s <name>"):format(verb))
 		else
 			ns.Print(("%s isn't on your ledger."):format(args))
 		end
@@ -485,7 +485,7 @@ function ns.ForgiveCommand(args)
 	local entry, id = needName(args, "forgive")
 	if not entry then return end
 	ns.db.ledger[id] = nil
-	ns.Print(("%s is off your ledger. Their debts are forgiven."):format(entry.name))
+	ns.Print(("%s is off your ledger. All is forgiven."):format(entry.name))
 	if ns.RefreshMarks then ns.RefreshMarks() end
 end
 
@@ -500,7 +500,7 @@ function ns.WipeLedger()
 	end
 	confirmWipe = 0
 	ns.db.ledger = {}
-	ns.Print("Ledger wiped. Every debt is forgiven.")
+	ns.Print("Ledger wiped. Everyone is forgiven.")
 	if ns.RefreshMarks then ns.RefreshMarks() end
 	return true
 end

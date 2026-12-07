@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="docs/logo/logo.png" alt="Blood Debt logo" width="160">
+  <img src="docs/logo/logo.png" alt="Hall of Lame logo" width="160">
 </p>
 
-<h1 align="center">Blood Debt</h1>
+<h1 align="center">Hall of Lame</h1>
 
 <p align="center">
-  A World of Warcraft: Forever addon for everyone who's been ganked and camped by someone twenty levels above them. Blood Debt remembers every skull who kills one of your characters, ranks them by how badly they camped you, and puts a bounty on the worst. Every character on your account shares the ledger, so when your 60 runs into the rogue who camped your 23 in Hillsbrad, you know exactly what they're owed.
+  A World of Warcraft: Forever addon for everyone who's been ganked and camped by someone twenty levels above them. Hall of Lame remembers every skull who kills one of your characters, ranks them by how badly they camped you, and puts a bounty on the worst. Every character on your account shares the ledger, so when your 60 runs into the rogue who camped your 23 in Hillsbrad, you know exactly what they're owed.
 </p>
 
 <p align="center">
-  <a href="https://github.com/nikpietanze/BloodDebt/releases/latest"><img src="https://img.shields.io/github/v/release/nikpietanze/BloodDebt?color=c41e1e" alt="Latest release"></a>
-  <a href="https://github.com/nikpietanze/BloodDebt/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/nikpietanze/BloodDebt/tests.yml?label=tests" alt="Tests"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/nikpietanze/BloodDebt?color=b48352" alt="MIT license"></a>
+  <a href="https://github.com/nikpietanze/HallOfLame/releases/latest"><img src="https://img.shields.io/github/v/release/nikpietanze/HallOfLame?color=c41e1e" alt="Latest release"></a>
+  <a href="https://github.com/nikpietanze/HallOfLame/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/nikpietanze/HallOfLame/tests.yml?label=tests" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/nikpietanze/HallOfLame?color=b48352" alt="MIT license"></a>
 </p>
 
 When they show up again, in red:
 
 ```
-Blood Debt: Gorgrom — Camper. Bounty open.
+Hall of Lame: Gorgrom — Camper. Bounty open.
   Camped Aldric (level 23) on Sat, Dec 6 in Hillsbrad Foothills: killed you 6 times in 18 minutes.
   6 kills in all, on 1 character: Aldric.
   Level 58 vs your 60. Fair fight.
@@ -44,7 +44,7 @@ A camp is counted as one camp however long it goes on, as long as each kill come
 
 ## Bounties and revenge
 
-Campers, Griefers and Nemeses carry an open bounty until one of your characters gets revenge. Revenge means they die while you're fighting them: your target, or targeting you. Blood Debt flashes **Blood debt paid** and records who avenged it and when. If they kill one of your characters again, the bounty reopens.
+Campers, Griefers and Nemeses carry an open bounty until one of your characters gets revenge. Revenge means they die while you're fighting them: your target, or targeting you. Hall of Lame flashes **Avenged** and records who avenged it and when. If they kill one of your characters again, the bounty reopens.
 
 ## Seeing them again
 
@@ -67,16 +67,16 @@ While a skull is attacking you, your character plays `/clap`, `/congratulate`, `
 
 ## Settings
 
-Everything is under **Esc → Options → AddOns → Blood Debt**. Type `/bd` or click Blood Debt in the minimap's addons menu to get there.
+Everything is under **Esc → Options → AddOns → Hall of Lame**. Type `/hol` or click Hall of Lame in the minimap's addons menu to get there.
 
 | Section | Settings |
 |---|---|
-| Blood Debt | Keep a ledger (master switch), levels above you (10+ is the skull, the default) |
+| Hall of Lame | Keep a ledger (master switch), levels above you (10+ is the skull, the default) |
 | When they show up again | Record in chat, flash mid-screen, raid warning sound, mark over their heads, mark on the target frame, tooltip |
 | Applause | On or off, seconds between emotes (0.25 to 10), aim at the attacker, start and stop messages |
 | Emotes | `/clap`, `/congratulate`, `/question`, `/golfclap` and `/pity`, each on or off |
 | Try it | **Test** (one emote at your target), **Simulate** (the applause at your target for 8 seconds) |
-| Hall of Lame | **Your ledger** and **Forget everyone** (click twice) |
+| Ledger | **Your ledger** and **Forget everyone** (click twice) |
 
 It only runs in the open world. It never runs in battlegrounds, arenas or dungeons. Settings and the ledger are shared by every character on your account.
 
@@ -84,41 +84,41 @@ It only runs in the open world. It never runs in battlegrounds, arenas or dungeo
 
 | Command | What it does |
 |---|---|
-| `/bd` | Open the options (`/blooddebt` works too) |
-| `/bd list` | Everyone on your ledger, open bounties first |
-| `/bd show <name>` | One player's full record |
-| `/bd avenged <name>` | Close a bounty by hand, when you got them and Blood Debt didn't see it |
-| `/bd forgive <name>` | Take someone off your ledger |
-| `/bd on` / `/bd off` | Turn it all on or off |
-| `/bd test` | Play one emote at your target |
-| `/bd sim [seconds]` | Run the applause at your target for 8 seconds (or 2 to 60). Nothing goes on the ledger |
-| `/bd stop` | Stop whatever's running |
-| `/bd status` | Client, settings, detection and ledger details for bug reports |
-| `/bd debug` | Print every attack, kill and emote Blood Debt sees |
+| `/hol` | Open the options (`/halloflame` works too) |
+| `/hol list` | Everyone on your ledger, open bounties first |
+| `/hol show <name>` | One player's full record |
+| `/hol avenged <name>` | Close a bounty by hand, when you got them and Hall of Lame didn't see it |
+| `/hol forgive <name>` | Take someone off your ledger |
+| `/hol on` / `/hol off` | Turn it all on or off |
+| `/hol test` | Play one emote at your target |
+| `/hol sim [seconds]` | Run the applause at your target for 8 seconds (or 2 to 60). Nothing goes on the ledger |
+| `/hol stop` | Stop whatever's running |
+| `/hol status` | Client, settings, detection and ledger details for bug reports |
+| `/hol debug` | Print every attack, kill and emote Hall of Lame sees |
 
 ## How it works
 
-WoW Forever's client restricts the combat log for addons, so Blood Debt can't read who hit or killed you directly. While you're in combat, it checks every enemy it can see (your target, soft target, focus, mouseover, nameplates and your party's targets) for a player who:
+WoW Forever's client restricts the combat log for addons, so Hall of Lame can't read who hit or killed you directly. While you're in combat, it checks every enemy it can see (your target, soft target, focus, mouseover, nameplates and your party's targets) for a player who:
 
 1. is on the other faction,
 2. shows as a skull to you (`UnitLevel` returns -1 for hostile players 10 or more levels above you; with a smaller gap set, their level is compared with yours),
 3. has you targeted, is in combat, and is hitting you or casting.
 
-If you die while one is on you, or within 15 seconds of them stopping, that's their kill. Deaths to someone Blood Debt never saw (no nameplate, not targeted) aren't counted, and a skull standing next to the mob that actually killed you gets the blame. Enemy nameplates on makes detection much better.
+If you die while one is on you, or within 15 seconds of them stopping, that's their kill. Deaths to someone Hall of Lame never saw (no nameplate, not targeted) aren't counted, and a skull standing next to the mob that actually killed you gets the blame. Enemy nameplates on makes detection much better.
 
-Revenge works the same way in reverse. A ledger player who dies within 10 seconds of you fighting them (your target, or targeting you) counts as avenged. If you got them some other way, `/bd avenged <name>` closes it.
+Revenge works the same way in reverse. A ledger player who dies within 10 seconds of you fighting them (your target, or targeting you) counts as avenged. If you got them some other way, `/hol avenged <name>` closes it.
 
-WoW Forever also locks chat for addons at certain times. The applause holds during a lockdown. The ledger, marks and alerts aren't affected. Blood Debt never makes protected calls and never sends anything to other players but built-in emotes.
+WoW Forever also locks chat for addons at certain times. The applause holds during a lockdown. The ledger, marks and alerts aren't affected. Hall of Lame never makes protected calls and never sends anything to other players but built-in emotes.
 
 ## Install
 
 Download the latest release and extract it into your AddOns folder:
 
 ```
-World of Warcraft/_forever_/Interface/AddOns/BloodDebt/BloodDebt.toc
+World of Warcraft/_forever_/Interface/AddOns/HallOfLame/HallOfLame.toc
 ```
 
-You can also clone this repo into that folder as `BloodDebt`. Target client: WoW Forever, Interface `16001`.
+You can also clone this repo into that folder as `HallOfLame`. Target client: WoW Forever, Interface `16001`.
 
 ## Tests
 
@@ -136,7 +136,7 @@ The suite covers:
 
 ## Bugs and ideas
 
-Open an [issue](https://github.com/nikpietanze/BloodDebt/issues). For bugs, include the output of `/bd status` and any Lua error text (BugSack makes this easy). Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Open an [issue](https://github.com/nikpietanze/HallOfLame/issues). For bugs, include the output of `/hol status` and any Lua error text (BugSack makes this easy). Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

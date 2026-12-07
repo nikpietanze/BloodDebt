@@ -1,4 +1,4 @@
--- A fake WoW Forever client: just enough API to load Blood Debt from its TOC
+-- A fake WoW Forever client: just enough API to load Hall of Lame from its TOC
 -- and drive it with events. Run the tests from the repo root.
 local M = {}
 
@@ -8,7 +8,7 @@ M.ME = "Player-1-PLAYER"
 
 local function tocFiles(root)
 	local files = {}
-	for line in io.lines(root .. "/BloodDebt.toc") do
+	for line in io.lines(root .. "/HallOfLame.toc") do
 		line = line:gsub("\r", "")
 		if line ~= "" and not line:find("^#") then files[#files + 1] = (line:gsub("\\", "/")) end
 	end
@@ -245,7 +245,7 @@ function M.install(root, savedDB)
 		W.fire("PLAYER_REGEN_ENABLED")
 	end
 	function W.clear() W.emotes, W.printed, W.flashes = {}, {}, {} end
-	function W.slash(msg) SlashCmdList.BLOODDEBT(msg) end
+	function W.slash(msg) SlashCmdList.HALLOFLAME(msg) end
 	-- You die / come back.
 	function W.die()
 		W.dead = true
@@ -262,13 +262,13 @@ function M.install(root, savedDB)
 		end
 	end
 
-	_G.BloodDebtDB = savedDB
+	_G.HallOfLameDB = savedDB
 	local ns = {}
 	for _, file in ipairs(tocFiles(root)) do
-		assert(loadfile(root .. "/" .. file))("BloodDebt", ns)
+		assert(loadfile(root .. "/" .. file))("HallOfLame", ns)
 	end
 	W.ns = ns
-	W.fire("ADDON_LOADED", "BloodDebt")
+	W.fire("ADDON_LOADED", "HallOfLame")
 	W.fire("PLAYER_LOGIN")
 	return W
 end

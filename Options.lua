@@ -1,4 +1,4 @@
--- Options under Esc > Options > AddOns > Blood Debt, built from Blizzard's
+-- Options under Esc > Options > AddOns > Hall of Lame, built from Blizzard's
 -- native settings controls so it is searchable and has a Defaults button.
 local _, ns = ...
 
@@ -6,7 +6,7 @@ local category, layout
 local settings = {}
 
 local function register(key, varType, name, onChange)
-	local variable = "BloodDebt_" .. key
+	local variable = "HallOfLame_" .. key
 	local setting = Settings.RegisterAddOnSetting(category, variable, key, ns.db, varType, name, ns.DEFAULTS[key])
 	if onChange then
 		Settings.SetOnValueChangedCallback(variable, onChange)
@@ -68,7 +68,7 @@ ns.OnLoad(function()
 	category, layout = Settings.RegisterVerticalLayoutCategory(ns.NAME)
 	layout = layout or SettingsPanel:GetLayout(category)
 
-	header("Blood Debt")
+	header("Hall of Lame")
 
 	local enabled = checkbox("enabled", "Keep a ledger of skulls who kill you",
 		"When an enemy player who shows as a skull to you kills one of your characters in the open world, they go on your ledger: every character on your account shares it. Three kills in a row, each within 10 minutes, is a camp and opens a bounty. Off: nothing is tracked, marked or applauded.",
@@ -120,14 +120,14 @@ ns.OnLoad(function()
 	button("One emote at your target", "Test", function() ns.Test() end,
 		"Play one real emote at your target. Everyone nearby sees it.")
 	button("Simulate a gank", "Simulate", function() ns.Simulate() end,
-		"Run the applause at your target for 8 seconds, as if they were a skull attacking you. Everyone nearby sees it. Nothing goes on the ledger. /bd stop ends it early.")
+		"Run the applause at your target for 8 seconds, as if they were a skull attacking you. Everyone nearby sees it. Nothing goes on the ledger. /hol stop ends it early.")
 
-	header("Hall of Lame")
+	header("Ledger")
 
 	button("Your ledger", "Show", function() ns.PrintLedger() end,
-		"Print everyone on your ledger, open bounties first. /bd show <name> for one player's full record.")
+		"Print everyone on your ledger, open bounties first. /hol show <name> for one player's full record.")
 	button("Forget everyone", "Wipe", function() ns.WipeLedger() end,
-		"Wipe the ledger for every character on your account. Click twice to confirm. /bd forgive <name> removes one player.")
+		"Wipe the ledger for every character on your account. Click twice to confirm. /hol forgive <name> removes one player.")
 
 	Settings.RegisterAddOnCategory(category)
 end)

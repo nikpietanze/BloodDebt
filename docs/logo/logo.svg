@@ -83,7 +83,7 @@
     <path d="M296 290 C296 304 292 312 294 322 C296 332 307 332 308 322 C309 310 306 302 308 290 Z"/>
   </g>
 
-  <!-- the debt: a drop of blood -->
+  <!-- a drop of blood -->
   <path d="M256 330 C256 330 206 392 206 420 C206 448 228 466 256 466 C284 466 306 448 306 420 C306 392 256 330 256 330 Z"
     fill="url(#blood)" stroke="#1b0f0a" stroke-width="8" stroke-linejoin="round"/>
   <path d="M232 410 C230 426 236 440 250 446" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="7" stroke-linecap="round"/>

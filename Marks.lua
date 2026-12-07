@@ -72,17 +72,17 @@ local function markPlate(unit)
 	plates[unit] = plate
 	local on = ns.db.enabled and ns.db.nameplates
 	local entry = on and entryFor(unit)
-	if entry and not plate.BloodDebtMark then
-		plate.BloodDebtMark = newMark(plate, 22)
-		if plate.BloodDebtMark then plate.BloodDebtMark:SetPoint("BOTTOM", plate, "TOP", 0, 6) end
+	if entry and not plate.HallOfLameMark then
+		plate.HallOfLameMark = newMark(plate, 22)
+		if plate.HallOfLameMark then plate.HallOfLameMark:SetPoint("BOTTOM", plate, "TOP", 0, 6) end
 	end
-	paint(plate.BloodDebtMark, entry)
+	paint(plate.HallOfLameMark, entry)
 end
 
 local function unmarkPlate(unit)
 	local plate = plates[unit] or plateFor(unit)
 	plates[unit] = nil
-	if plate and plate.BloodDebtMark then plate.BloodDebtMark:Hide() end
+	if plate and plate.HallOfLameMark then plate.HallOfLameMark:Hide() end
 end
 
 ----------------------------------------------------------------------
@@ -114,7 +114,7 @@ local function addTooltipLines(tooltip)
 	if not entry then return end
 	local _, rank = ns.Rank(entry)
 	local camps = #ns.Camps(entry)
-	local text = ("Blood Debt: %s, %s"):format(rank, ns.Plural(entry.total, "kill"))
+	local text = ("Hall of Lame: %s, %s"):format(rank, ns.Plural(entry.total, "kill"))
 	if camps > 0 then text = text .. ", " .. ns.Plural(camps, "camp") end
 	tooltip:AddLine(text, 1, 0.13, 0.13)
 	if ns.BountyOpen(entry) then tooltip:AddLine("Bounty open", 1, 0.13, 0.13) end
